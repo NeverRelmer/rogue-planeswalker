@@ -422,17 +422,16 @@ body.rgduel.tv2[data-screen="battle"] .opods .lane::-webkit-scrollbar { display:
 #keeper { position: absolute; inset: 0; padding: 0; border: 0; background: none; overflow: hidden;
   -webkit-mask-image: linear-gradient(90deg, #000 72%, transparent), linear-gradient(#000 78%, transparent); -webkit-mask-composite: source-in;
   mask-image: linear-gradient(90deg, #000 72%, transparent), linear-gradient(#000 78%, transparent); mask-composite: intersect; }
-#keeper .fig { position: absolute; left: 50%; top: 0; min-width: 100%; min-height: 100%; aspect-ratio: 816 / 1300; translate: -50% 0; background: var(--rg-merchant) center/100% 100%; transform-origin: 50% 70%; animation: rgBreathe 5.5s ease-in-out infinite; }
+#keeper .fig { position: absolute; left: 50%; top: 0; min-width: 100%; min-height: 100%; aspect-ratio: 816 / 1300; translate: -50% 0; background: var(--rg-merchant) center/100% 100%; }
 #keeper:focus-visible .fig { filter: brightness(1.15); }
 .fig i { position: absolute; border-radius: 50%; translate: -50% -50%; mix-blend-mode: screen; pointer-events: none; }
-.fig .lamp { left: 80.5%; top: 12.4%; width: 46%; aspect-ratio: 1; background: radial-gradient(circle, rgba(255,190,90,.6), transparent 65%); animation: rgFlicker 4.3s linear infinite; }
-.fig .gem { left: 34.2%; top: 46.5%; width: 16%; aspect-ratio: 1; background: radial-gradient(circle, rgba(120,240,255,.75), transparent 65%); animation: rgGlint 3.6s ease-in-out infinite; }
-.fig .vial { width: 13%; aspect-ratio: 1; top: 37.8%; animation: rgGlint 2.9s ease-in-out infinite; }
+.fig .lamp { left: 80.5%; top: 12.4%; width: 46%; aspect-ratio: 1; background: radial-gradient(circle, rgba(255,190,90,.6), transparent 65%); animation: rgFlicker 5s ease-in-out infinite; }
+.fig .gem { left: 34.2%; top: 46.5%; width: 16%; aspect-ratio: 1; background: radial-gradient(circle, rgba(120,240,255,.75), transparent 65%); animation: rgGlint 6s ease-in-out infinite; }
+.fig .vial { width: 13%; aspect-ratio: 1; top: 37.8%; animation: rgGlint 5s ease-in-out infinite; }
 .fig .vial.a { left: 64.8%; background: radial-gradient(circle, rgba(70,150,255,.7), transparent 65%); }
 .fig .vial.b { left: 69.6%; background: radial-gradient(circle, rgba(255,60,80,.7), transparent 65%); animation-delay: -1.4s; }
-@keyframes rgBreathe { 50% { transform: scale(1.014, 1.02); } }
-@keyframes rgFlicker { 0%, 100% { opacity: .8; } 8% { opacity: .55; } 12% { opacity: .9; } 40% { opacity: 1; } 55% { opacity: .7; } 61% { opacity: .95; } }
-@keyframes rgGlint { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+@keyframes rgFlicker { 0%, 100% { opacity: .75; } 45% { opacity: .95; } 70% { opacity: .82; } }
+@keyframes rgGlint { 0%, 100% { opacity: .3; } 50% { opacity: .75; } }
 .rg-say { position: absolute; left: 44px; right: 26px; bottom: 74px; padding: 13px 17px; min-height: 70px; border-radius: 10px; background: #e9dcc0; color: #2b2013; font: 600 15px/1.45 Georgia, serif; box-shadow: 0 10px 26px rgba(0,0,0,.6); }
 .rg-say::before { content: ''; position: absolute; left: 46%; top: -10px; border: 11px solid transparent; border-top: 0; border-bottom-color: #e9dcc0; }
 .rg-wares { display: flex; flex-direction: column; justify-content: space-between; gap: 14px; min-width: 0; }

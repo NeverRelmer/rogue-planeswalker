@@ -67,7 +67,7 @@
     const f = el('div', 'fullart ' + frameClass(d)), r = d.raw || {};
     const tx = (r.o || '').replace(/\([^)]*\)/g, '').trim(), len = tx.length;
     if (r.art) f.style.setProperty('--art', `url("${r.art}")`);
-    if (window.RogueLiving) setTimeout(() => RogueLiving.card(f, d)); // the painting moves
+    if (window.RogueLiving) queueMicrotask(() => RogueLiving.card(f, d)); // moving light over the painting
     f.innerHTML = `<div class="fa"><div class="nm"><b style="font-size:${Math.min(6.6, 108 / d.name.length).toFixed(1)}cqw">${esc(d.name)}</b><span>${manaHTML(d.mc || '')}</span></div><div class="lo"><div class="tl">${esc(typeLine(d))}</div><div class="tx${len > 260 ? ' xs' : len > 130 ? ' s' : ''}">${manaHTML(esc(tx)).replace(/\n/g, '<br>')}</div></div>${d.isCreature ? `<div class="fpt">${esc(r.p != null ? r.p : d.power)}/${esc(r.tg != null ? r.tg : d.toughness)}</div>` : ''}</div>`;
     return f;
   }
