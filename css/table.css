@@ -1,0 +1,177 @@
+/* =========================================================
+   TABLE LOOK v2 (Settings → "New table look")
+   Full-width table, card preview pops up only while you hover a card,
+   soft playmats, pill phase track, big action button, life badges.
+   Everything is scoped to body.tv2 so the classic look is untouched.
+   ========================================================= */
+
+/* the site menu slides away during a duel; the ☰ button brings it back */
+body.tv2[data-screen="battle"] .topbar { transform: translateY(calc(-100% - env(safe-area-inset-top, 0px))); transition: transform .2s ease; }
+body.tv2[data-screen="battle"].navshow .topbar { transform: none; box-shadow: 0 8px 30px rgba(0,0,0,.6); }
+body.tv2[data-screen="battle"] .app { top: 0; bottom: 0; }
+
+@media (min-width: 1101px) and (min-height: 640px) {
+  body.tv2 #mmenu, body.tv2 #mlog { display: inline-flex !important; }
+  body.tv2 #battle { grid-template-columns: minmax(0, 1fr); }
+  body.tv2 .banner { right: 0; }
+  body.tv2 .spotlight { left: 50%; }
+
+  /* ---------- the table ---------- */
+  body.tv2 .board {
+    --peek: clamp(100px, 13vh, 150px);
+    grid-template-rows: 54px 30px minmax(0, 1fr) 58px minmax(0, 1fr) 54px var(--peek);
+    padding: 0 22px;
+    background:
+      radial-gradient(ellipse 60% 42% at 50% 50%, rgba(255,214,150,.09), transparent 70%),
+      radial-gradient(circle at 50% 50%, transparent 0 168px, rgba(214,178,120,.10) 169px 170px, transparent 171px),
+      radial-gradient(ellipse 130% 100% at 50% 50%, #191d3b 0%, #0c0f22 58%, #05060e 100%);
+  }
+  body.tv2 .board::after { /* vignette */
+    content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+    box-shadow: inset 0 0 140px 30px rgba(0,0,0,.65);
+  }
+  body.tv2 .board > :is(.pbar, .opptabs, .opods, .hand, .field, .midbar) { position: relative; z-index: 1; }
+  body.tv2 .board > .hand.me { z-index: 5; }
+  body.tv2 .board > .midbar { z-index: 6; }
+
+  /* ---------- playmats ---------- */
+  body.tv2 .field.mat:not(.opod) {
+    border-radius: 22px; padding: 10px 12px; margin: 5px 0; gap: 12px;
+    background:
+      radial-gradient(ellipse 80% 120% at 50% 0%, rgba(var(--mat), .09), transparent 70%),
+      linear-gradient(180deg, rgba(10,13,30,.55), rgba(6,8,20,.55));
+    box-shadow: inset 0 0 0 1px rgba(var(--mat), .20), inset 0 1px 0 rgba(255,255,255,.05), inset 0 0 70px rgba(0,0,0,.5), 0 10px 30px rgba(0,0,0,.35);
+  }
+  body.tv2 .field.mat.opp:not(.opod) { background:
+      radial-gradient(ellipse 80% 120% at 50% 100%, rgba(var(--mat), .08), transparent 70%),
+      linear-gradient(0deg, rgba(10,13,30,.55), rgba(6,8,20,.55)); }
+  /* areas: no dashed boxes, just a soft tray with a quiet label */
+  body.tv2 .field.mat:not(.opod) .lane { border: 0; border-radius: 14px; background: rgba(0,0,0,.16); padding: 14px 8px 6px; }
+  body.tv2 .field.mat:not(.opod) .lane.creatures { background: transparent; }
+  body.tv2 .field.mat:not(.opod) .lane::before {
+    top: 3px; left: 12px; border: 0; background: none; padding: 0; font-size: 9px; letter-spacing: .16em;
+    color: rgba(var(--mat), .55); opacity: 1;
+  }
+  body.tv2 .field.mat:not(.opod) .lane:empty::after { color: rgba(var(--mat), .22); }
+  body.tv2 .field.mat:not(.opod) .lane.others.empty { flex: 0 0 210px; }
+
+  /* zones: a neat column of piles */
+  body.tv2 .field.mat:not(.opod) .mat-zones { border: 0; background: rgba(0,0,0,.22); border-radius: 16px; padding: 10px 10px 20px; gap: 22px 10px; box-shadow: inset 0 0 0 1px rgba(var(--mat), .12); }
+  body.tv2 .field.mat:not(.opod) .mat-zones::before { display: none; }
+  body.tv2 .mat-zones .pile { border-radius: 9px; border: 1px solid rgba(255,255,255,.12); box-shadow: 0 6px 14px rgba(0,0,0,.55); }
+  body.tv2 .mat-zones .pile.lib { box-shadow: 0 6px 14px rgba(0,0,0,.55), 2px 2px 0 #1a1238, 4px 4px 0 #120c28; }
+  body.tv2 .mat-zones .pile .cnt { font-size: 15px; padding: 1px 7px; border-radius: 99px; background: rgba(0,0,0,.8); border: 1px solid rgba(255,255,255,.15); }
+  body.tv2 .mat-zones .pile .lbl { font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: rgba(var(--mat), .7); }
+  body.tv2 .mat-zones .pile.cmd { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(242,196,90,.4), 0 0 22px rgba(242,196,90,.35), 0 6px 14px rgba(0,0,0,.55); }
+
+  /* cards on the table cast a shadow */
+  body.tv2 .field.mat .lane .card { box-shadow: 0 6px 14px rgba(0,0,0,.55), 0 0 0 1px rgba(0,0,0,.6); }
+
+  /* ---------- centre line: phases, prompt, action ---------- */
+  body.tv2 .midbar { border: 0; background: none; gap: 16px; padding: 0 4px; }
+  body.tv2 .midbar::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: linear-gradient(90deg, transparent, rgba(214,178,120,.35) 20%, rgba(214,178,120,.35) 80%, transparent); z-index: -1; }
+  body.tv2 .phases { gap: 2px; padding: 4px; border-radius: 999px; background: rgba(6,8,20,.92); border: 1px solid rgba(214,178,120,.28); box-shadow: 0 6px 18px rgba(0,0,0,.5); }
+  body.tv2 .phase { min-width: 0; padding: 6px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 600; letter-spacing: .04em; color: #8e95c4; border: 0; }
+  body.tv2 .phase small { display: none; }
+  body.tv2 .phase.on { color: #1a1000; box-shadow: 0 0 14px rgba(242,196,90,.55); }
+  body.tv2 .phase.on.opp { color: #2a0006; box-shadow: 0 0 14px rgba(255,90,106,.55); }
+  body.tv2 .prompt { font-size: 14.5px; font-weight: 600; color: #f3e3bd; text-shadow: 0 2px 6px #000; padding: 6px 14px; border-radius: 10px; background: rgba(6,8,20,.75); max-width: 460px; }
+  body.tv2 .prompt:empty { display: none; }
+  body.tv2 .actions { gap: 10px; }
+  body.tv2 .actions .btn { border-radius: 999px; padding: 10px 20px; font-weight: 700; box-shadow: 0 6px 16px rgba(0,0,0,.5); }
+  body.tv2 .actions .btn.gold:not(.small) {
+    min-width: 168px; padding: 14px 28px; font-size: 16px; letter-spacing: .04em;
+    background: linear-gradient(180deg, #ffe7a3, #f2c45a 45%, #c8901f); color: #241600; border: 1px solid #ffefc0;
+    box-shadow: 0 0 0 3px rgba(242,196,90,.18), 0 0 28px rgba(242,196,90,.45), 0 8px 18px rgba(0,0,0,.6);
+    animation: tv2glow 2.4s ease-in-out infinite;
+  }
+  body.tv2 .actions .btn.red:not(.small) { min-width: 150px; padding: 14px 26px; font-size: 16px; box-shadow: 0 0 26px rgba(255,90,106,.5), 0 8px 18px rgba(0,0,0,.6); }
+  body.tv2 .actions .btn.blue:not(.small) { min-width: 150px; padding: 14px 26px; font-size: 16px; box-shadow: 0 0 26px rgba(90,168,255,.5), 0 8px 18px rgba(0,0,0,.6); }
+  body.tv2 .stack-zone .card { box-shadow: 0 0 0 2px rgba(176,124,255,.7), 0 0 22px rgba(176,124,255,.5); }
+  body.tv2 #mmenu, body.tv2 #mlog { border-radius: 999px; width: 36px; height: 36px; padding: 0; justify-content: center; align-items: center; background: rgba(6,8,20,.85); }
+
+  /* ---------- player plates ---------- */
+  body.tv2 .pbar { gap: 12px; padding: 4px 22px 4px 4px; width: max-content; max-width: 100%; border-radius: 999px;
+    background: linear-gradient(90deg, rgba(8,11,26,.95), rgba(8,11,26,.6)); border: 1px solid rgba(214,178,120,.22); box-shadow: 0 8px 22px rgba(0,0,0,.5); align-self: center; }
+  body.tv2 .pbar .avatar { width: 46px; height: 46px; font-size: 26px; }
+  body.tv2 .pbar .life { order: -1; margin-left: -2px; }
+  body.tv2 .pbar .avatar { order: -2; }
+  body.tv2 .pbar .life {
+    min-width: 62px; height: 40px; line-height: 38px; padding: 0 10px; font-size: 26px; border-radius: 999px;
+    background: radial-gradient(circle at 50% 30%, #3a1420, #12060c); border: 2px solid #b8323f; color: #ffe8ea;
+    box-shadow: 0 0 14px rgba(255,60,80,.35), inset 0 2px 6px rgba(255,255,255,.1);
+  }
+  body.tv2 .pbar.me .life { background: radial-gradient(circle at 50% 30%, #14284a, #060c18); border-color: #3a7fd0; color: #e6f1ff; box-shadow: 0 0 14px rgba(60,140,255,.35), inset 0 2px 6px rgba(255,255,255,.1); }
+  body.tv2 .pbar .life.low { color: #fff; border-color: var(--red); animation: pulse 1.2s infinite; }
+  body.tv2 .pbar .pname { font-size: 15px; letter-spacing: .02em; }
+  body.tv2 .pbar .spacer { display: none; }
+  body.tv2 .pbar .chip { border-radius: 999px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); }
+
+  /* ---------- your hand ---------- */
+  body.tv2 .hand.me .card { box-shadow: 0 -4px 18px rgba(0,0,0,.6), 0 0 0 1px rgba(0,0,0,.7); }
+
+  /* ---------- floating card preview (instead of the fixed side panel) ---------- */
+  body.tv2 .side {
+    --pv-h: min(440px, 56vh);
+    position: fixed; z-index: 190; top: 50%; right: 26px; left: auto; bottom: auto; height: auto; width: calc(var(--pv-h) * .716);
+    display: flex; flex-direction: column; gap: 10px; padding: 0; border: 0; background: none;
+    pointer-events: none; opacity: 0; transform: translateY(-50%) scale(.97); transition: opacity .12s ease, transform .12s ease;
+  }
+  body.tv2 #battle.peek .side { opacity: 1; transform: translateY(-50%); }
+  body.tv2 #battle.peek-left .side { right: auto; left: 26px; }
+  body.tv2 .side .panel { background: none; border: 0; box-shadow: none; padding: 0; }
+  body.tv2 .side .log { display: none; }
+  body.tv2 .side .preview { overflow: visible; }
+  body.tv2 .side .preview .big { width: calc(var(--pv-h) * .716); height: var(--pv-h); border-radius: 16px; box-shadow: 0 28px 70px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.1); }
+  body.tv2 .side .preview .big .card { --card-w: calc(var(--pv-h) * .716); --card-h: var(--pv-h); }
+  body.tv2 .side .info { max-height: 28vh; overflow: hidden; padding: 10px 14px; border-radius: 14px; background: rgba(8,11,26,.96); border: 1px solid rgba(214,178,120,.28); box-shadow: 0 16px 40px rgba(0,0,0,.7); }
+  body.tv2 .side .info:empty { display: none; }
+
+  /* ---------- coach bubble: bottom-left, above your plate ---------- */
+  body.tv2 .mcoach { position: fixed; left: auto; right: 22px; top: auto; bottom: 16px; transform: none; width: min(380px, 30vw); z-index: 60;
+    background: rgba(10,12,30,.96); border: 1px solid rgba(176,124,255,.45); border-left: 4px solid var(--purple); border-radius: 14px; box-shadow: 0 16px 40px rgba(0,0,0,.7); }
+
+  /* ---------- multiplayer pods get the same mat finish ---------- */
+  body.tv2 .opods .opod.field.mat { border-radius: 18px;
+    background: radial-gradient(ellipse 90% 120% at 50% 100%, rgba(var(--mat), .08), transparent 70%), rgba(8,10,24,.6); }
+  body.tv2 .opods .opod.field.mat .lane { border: 0; background: rgba(0,0,0,.18); }
+  body.tv2 .opods .opod.field.mat .lane::before { background: none; border: 0; }
+  body.tv2 .outlist { padding: 6px 12px; background: rgba(6,8,20,.9); border-color: rgba(214,178,120,.2); }
+}
+@keyframes tv2glow { 0%, 100% { box-shadow: 0 0 0 3px rgba(242,196,90,.18), 0 0 22px rgba(242,196,90,.35), 0 8px 18px rgba(0,0,0,.6); } 50% { box-shadow: 0 0 0 4px rgba(242,196,90,.28), 0 0 36px rgba(242,196,90,.6), 0 8px 18px rgba(0,0,0,.6); } }
+@media (prefers-reduced-motion: reduce) { body.tv2 .actions .btn.gold { animation: none !important; } }
+@media (min-width: 1101px) and (min-height: 640px) {
+  body.tv2 .phase, body.tv2 .actions .btn { white-space: nowrap; }
+}
+@media (min-width: 1101px) and (max-width: 1420px) and (min-height: 640px) {
+  body.tv2 .midbar { gap: 10px; }
+  body.tv2 .phase { padding: 6px 8px; font-size: 11px; }
+  body.tv2 .prompt { font-size: 13px; padding: 5px 10px; }
+  body.tv2 .actions .btn.gold:not(.small), body.tv2 .actions .btn.red:not(.small), body.tv2 .actions .btn.blue:not(.small) { min-width: 0; padding: 12px 20px; font-size: 15px; }
+  body.tv2 .actions .btn { padding: 10px 14px; }
+}
+
+/* exiled cards you may still play, shown at the end of your hand */
+.hand.me .card.from-exile { outline: 3px solid #58b7ff; outline-offset: -1px; box-shadow: 0 0 18px rgba(88,183,255,.75) !important; }
+.hand.me .card.from-exile:not(.playable) { filter: saturate(.55) brightness(.8); }
+.card .extag { position: absolute; top: 4px; left: 50%; transform: translateX(-50%); z-index: 4; padding: 2px 8px; border-radius: 9px; background: #0d3c63; color: #dff2ff; border: 1px solid #58b7ff; font: 700 11px/1.3 system-ui, sans-serif; white-space: nowrap; pointer-events: none; }
+
+/* a card doing something: the card on its own screen, its options underneath */
+.overlay.acting { background: rgba(2,4,12,.9); place-items: center; align-items: center; }
+.overlay.acting .modal { width: min(560px, 94vw); max-height: 100dvh; padding: 14px 10px; background: none; border: 0; box-shadow: none; backdrop-filter: none; border-radius: 0; }
+.overlay.acting .modal:has(.pick) { width: min(960px, 96vw); }
+.act { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.act-card .card { --card-h: min(48dvh, 440px); --card-w: calc(var(--card-h) * .716); box-shadow: 0 0 60px rgba(242,196,90,.45), 0 20px 50px rgba(0,0,0,.7); }
+.act-card.small .card { --card-h: min(30dvh, 260px); }
+.act-title { font-family: 'Cinzel', serif; font-size: 20px; font-weight: 700; color: var(--gold2); }
+.act-text { font-size: 15px; line-height: 1.5; max-width: 520px; } .act-rule { color: #cdd6f5; font-size: 14px; margin-bottom: 6px; }
+.act-opts { display: grid; gap: 9px; width: min(440px, 100%); margin-top: 4px; }
+.act-opts .btn { width: 100%; padding: 13px 16px; font-size: 15px; white-space: normal; text-align: center; line-height: 1.35; }
+.act-opts .btn.quiet { opacity: .75; }
+.act-x { display: flex; align-items: center; gap: 14px; } .act-x input { flex: 1; } .act-x b { font-size: 28px; min-width: 40px; }
+.act.pick > h2 { margin: 4px 0 0; font-size: 19px; } .act.pick .cards { margin: 4px 0; } .act.pick .mfoot { width: min(440px, 100%); justify-content: center !important; } .act.pick .mfoot .btn { flex: 1; }
+.act.pick .cards .card { width: var(--card-w); height: var(--card-h); }
+@media (max-height: 560px) { .act-card .card { --card-h: 44dvh; } .act-opts .btn { padding: 8px 12px; } }
+.spotlight .who { max-width: min(420px, 90vw); line-height: 1.4; }
+.overlay.acting .modal .mfoot, .overlay.acting .modal > div > .row:last-child { background: none; }
+.act-split { display: grid; gap: 8px; } .act-split .row { display: flex; align-items: center; gap: 10px; } .act-split .row span { flex: 1; text-align: left; } .act-split .row b { min-width: 24px; font-size: 18px; } .act-split .btn { width: auto; padding: 6px 14px; }

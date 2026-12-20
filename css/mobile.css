@@ -1,0 +1,184 @@
+/* =========================================================
+   TABLE LOOK v2 on phones and tablets (loaded after table.css)
+   Part 1: the same finish as the desktop table, for every smaller screen.
+   Part 2: phone layout. Portrait and landscape.
+   In multiplayer a phone shows ONE opponent full width; the others are tabs
+   (avatar, name, life) that you tap to look at. ui-battle.js marks the open one with .shown.
+   ========================================================= */
+body.tv2 #mmenu { display: inline-flex; }
+
+/* ---------- part 1: finish ---------- */
+@media (max-width: 1100px), (max-height: 639px) {
+  body.tv2 #battle { padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); grid-template-columns: minmax(0, 1fr); background: #05060e; }
+  body.tv2 .side { display: none; }
+  body.tv2 .banner { right: 0; }
+  body.tv2 .spotlight { left: 50%; }
+  body.tv2 .board { overflow: hidden; background:
+      radial-gradient(ellipse 80% 40% at 50% 48%, rgba(255,214,150,.10), transparent 70%),
+      radial-gradient(ellipse 130% 100% at 50% 50%, #191d3b 0%, #0c0f22 60%, #05060e 100%); }
+  body.tv2 .board > .hand.me { z-index: 5; }
+  body.tv2 .board > .midbar { z-index: 6; }
+
+  body.tv2 .field.mat:not(.opod), body.tv2 .opods .pod-body {
+    border: 0; border-radius: 14px;
+    background: radial-gradient(ellipse 90% 120% at 50% 0%, rgba(var(--mat), .11), transparent 70%), rgba(8,10,24,.55);
+    box-shadow: inset 0 0 0 1px rgba(var(--mat), .24), inset 0 0 40px rgba(0,0,0,.4); }
+  body.tv2 .field.mat:not(.opod) .lane, body.tv2 .opods .opod.field.mat .lane { border: 0; background: rgba(0,0,0,.2); border-radius: 9px; flex-wrap: nowrap; overflow: visible; }
+  body.tv2 .field.mat:not(.opod) .lane.creatures, body.tv2 .opods .opod.field.mat .lane.creatures { background: none; }
+  /* a row that still doesn't fit at the smallest readable size scrolls sideways */
+  body.tv2 .field.mat .lane.scrolls { justify-content: flex-start !important; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent); }
+  body.tv2 .field.mat:not(.opod) .lane::before, body.tv2 .opods .opod.field.mat .lane::before { border: 0; background: none; color: rgba(var(--mat), .6); }
+  body.tv2 .field.mat .lane.creatures .card, body.tv2 .field.mat .lane.creatures .attach-stack .card, body.tv2 .opods .opod.field.mat .lane.creatures .card, body.tv2 .opods .opod.field.mat .lane.creatures .attach-stack .card { --card-h: min(var(--mc-h), var(--fit, 999px)); --card-w: calc(min(var(--mc-h), var(--fit, 999px)) * .716); }
+  body.tv2 .field.mat .lane.lands .card, body.tv2 .field.mat .lane.others .card, body.tv2 .opods .opod.field.mat .lane.lands .card, body.tv2 .opods .opod.field.mat .lane.others .card { --card-h: min(var(--ml-h), var(--fit, 999px)); --card-w: calc(min(var(--ml-h), var(--fit, 999px)) * .716); }
+  body.tv2 .field.mat .lane .card { box-shadow: 0 4px 9px rgba(0,0,0,.5); }
+  body.tv2 .mat-zones { border: 0; background: rgba(0,0,0,.25); }
+
+  body.tv2 .midbar { border: 0; background: none; }
+  body.tv2 #mmenu, body.tv2 #mlog { flex: none; width: 34px; height: 34px; padding: 0; justify-content: center; align-items: center; border-radius: 999px; background: rgba(6,8,20,.85); }
+  body.tv2 .phases { gap: 0; padding: 3px; border-radius: 999px; background: rgba(6,8,20,.9); border: 1px solid rgba(214,178,120,.28); }
+  body.tv2 .phase { border: 0; border-radius: 999px; color: #8e95c4; font-weight: 600; white-space: nowrap; min-width: 0; }
+  body.tv2 .phase small { display: none; }
+  body.tv2 .phase.on { color: #1a1000; } body.tv2 .phase.on.opp { color: #2a0006; }
+  body.tv2 .prompt { color: #f3e3bd; text-shadow: 0 1px 4px #000; }
+  body.tv2 .actions .btn { border-radius: 999px; font-weight: 700; white-space: nowrap; min-height: 38px; box-shadow: 0 4px 10px rgba(0,0,0,.45); }
+  body.tv2 .actions .btn.gold:not(.small) { background: linear-gradient(180deg, #ffe7a3, #f2c45a 45%, #c8901f); color: #241600; border: 1px solid #ffefc0; box-shadow: 0 0 18px rgba(242,196,90,.4), 0 4px 10px rgba(0,0,0,.5); }
+
+  body.tv2 .pbar { border: 0; gap: 8px; }
+  body.tv2 .pbar .avatar { order: -2; } body.tv2 .pbar .life { order: -1; }
+  body.tv2 .pbar .life, body.tv2 .pod-life { min-width: 46px; height: 30px; line-height: 27px; padding: 0 8px; font-size: 19px; text-align: center; border-radius: 999px; background: radial-gradient(circle at 50% 30%, #3a1420, #12060c); border: 2px solid #b8323f; color: #ffe8ea; }
+  body.tv2 .pbar.me .life { background: radial-gradient(circle at 50% 30%, #14284a, #060c18); border-color: #3a7fd0; color: #e6f1ff; }
+  body.tv2 .pbar .life.low, body.tv2 .pod-life.low { color: #fff; border-color: var(--red); box-shadow: 0 0 12px rgba(255,60,80,.7); }
+  body.tv2 .mcoach { background: rgba(10,12,30,.97); border: 1px solid rgba(176,124,255,.45); border-left: 4px solid var(--purple); border-radius: 12px; box-shadow: 0 12px 30px rgba(0,0,0,.7); }
+}
+
+/* ---------- part 2: phones ---------- */
+@media (max-width: 760px), (max-height: 520px), (max-width: 1100px) and (orientation: portrait) {
+  body.tv2 .board { padding: 0 6px; }
+  body.tv2 .stack-zone:empty { display: none; }
+  body.tv2 .field .pilecount { top: -2px; left: -2px; font-size: 10px; padding: 0 4px; }
+  body.tv2 .opods .pod-tag.idle { display: none; } /* the open tab's ring already says this */
+  body.tv2 .opods .opod.mytarget .pod-head { box-shadow: inset 0 0 0 2px var(--gold); }
+  body.tv2 .board > #obar { grid-row: 1; } body.tv2 .board > #ofield { grid-row: 3; }
+  body.tv2 .board > .midbar { grid-row: 4; } body.tv2 .board > #mfield { grid-row: 5; }
+  body.tv2 .board > #ohand { display: none; } /* their card count is on their plate */
+  body.tv2 .field.mat:not(.opod) { padding: 4px; margin: 2px 0; gap: 4px; overflow: hidden; }
+  body.tv2 .field.mat .lane { gap: 5px; min-height: 0; }
+  body.tv2 .field.mat:not(.opod) .lane::before, body.tv2 .opods .opod.field.mat .lane::before { display: none; } /* too small to read; the card types speak for themselves */
+  body.tv2 .field.mat .lane:empty::after { display: none !important; }
+  body.tv2 .field.mat .lane.lands { flex: 3 1 0; } body.tv2 .field.mat .lane.others { flex: 2 1 0; } body.tv2 .field.mat .lane.others.empty { flex: 0 0 0; padding: 0; }
+  body.tv2 .field.mat .lane .card.tapped { transform: rotate(90deg) scale(.8); margin: 0 calc(var(--card-h) * .08); }
+  body.tv2 .field.me .lane.creatures .card.attacking, body.tv2 .field.mat.me .lane.creatures .card.attack-sel { transform: none; translate: 0 -7px; }
+  body.tv2 .field.opp .lane.creatures .card.attacking { translate: 0 7px; }
+  body.tv2 .field.mat.me .lane.creatures .card.attack-sel.tapped { transform: rotate(90deg) scale(.8); }
+  body.tv2 .card[data-to]::after { top: -4px; max-width: 100%; padding: 0 4px; font-size: 8px; line-height: 13px; }
+  body.tv2 .prompt { max-height: 48px; overflow-y: auto; scrollbar-width: none; }
+  body.tv2 .outlist { display: none; }
+  body.tv2 .midbar { padding: 3px 0; }
+  body.tv2 .phases { flex: 1 1 0; } body.tv2 .phase { flex: 1 1 auto; padding: 5px 2px; font-size: 10px; }
+  body.tv2 .hand.me { min-width: 0; padding-top: 6px; }
+  body.tv2 .pbar .avatar { width: 32px; height: 32px; }
+  body.tv2 .pbar .pname { font-size: 13px; max-width: 34vw; }
+  body.tv2 .mcoach:not(.full) { left: 0; right: 0; width: auto; transform: none; }
+
+  /* opponents: tabs + the open board */
+  body.tv2 .board > .opods { display: grid; gap: 4px; padding: 4px 0 2px; overflow: hidden; }
+  body.tv2 .opods .opod.field.mat { display: contents; }
+  body.tv2 .opods .opod.field.mat::before { display: none; }
+  body.tv2 .opods .opod.field.mat .pod-body { display: none; }
+  body.tv2 .opods .opod.field.mat.shown .pod-body { display: flex; min-width: 0; min-height: 0; padding: 4px; gap: 4px; overflow: hidden; }
+  body.tv2 .opods .pod-head { position: relative; min-width: 0; gap: 6px; padding: 4px 6px; border-radius: 12px; background: rgba(8,10,24,.75); box-shadow: inset 0 0 0 1px rgba(var(--mat), .28); overflow: hidden; opacity: .82; }
+  body.tv2 .opods .opod.shown .pod-head { opacity: 1; background: rgba(var(--mat), .16); box-shadow: inset 0 0 0 1.5px rgba(var(--mat), .7); }
+  body.tv2 .opods .opod.turn .pod-head { box-shadow: inset 0 0 0 2px var(--gold); opacity: 1; }
+  body.tv2 .opods .opod.atkyou .pod-head { box-shadow: inset 0 0 0 2px var(--red), inset 0 0 18px rgba(255,90,106,.5); opacity: 1; }
+  body.tv2 .opods .opod.hastarget .pod-head { box-shadow: inset 0 0 0 2px var(--gold), inset 0 0 18px rgba(242,196,90,.55); opacity: 1; }
+  body.tv2 .pod-head .avatar { width: 28px; height: 28px; font-size: 16px; }
+  body.tv2 .pod-head .avatar.targetable { width: 34px; height: 34px; }
+  body.tv2 .pod-name b { font-size: 11px; } body.tv2 .pod-style { display: none; }
+  body.tv2 .pod-stats .zchip { font-size: 9.5px; padding: 0 5px; line-height: 14px; }
+  body.tv2 .pod-life { min-width: 34px; height: 25px; line-height: 22px; font-size: 15px; padding: 0 4px; }
+  body.tv2 .pod-cmdbox { display: none; }
+  body.tv2 .opods .opod.shown .pod-cmdbox { display: flex; padding: 1px 2px; } body.tv2 .pod-cmdbox span { display: none; }
+  body.tv2 .pod-cmdzone .card { --card-w: 24px; --card-h: 33px; }
+  body.tv2 .opod .pod-tag { position: static; transform: none; order: 9; max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: 8.5px; line-height: 12px; padding: 0 6px; box-shadow: none; }
+  body.tv2 .opods .opod.field.mat .pod-lanes { padding: 0; gap: 4px; }
+  body.tv2 .opods .opod.field.mat .mat-row { max-height: none; gap: 4px; }
+  body.tv2 .opods .opod.field.mat .lane { padding: 4px; }
+  body.tv2 .pod-zones { width: 36px; gap: 4px; padding: 0; }
+  body.tv2 .pzone { position: relative; min-height: 0; max-height: none; padding: 0; border-radius: 7px; } body.tv2 .pzone span { display: none; } body.tv2 .pzone b { font-size: 13px; }
+  body.tv2 .pzone::before { font-size: 9px; line-height: 11px; } body.tv2 .pzone.z-lib::before { content: '📚'; } body.tv2 .pzone.z-gy::before { content: '🪦'; } body.tv2 .pzone.z-ex::before { content: '🌀'; }
+}
+
+/* portrait */
+@media (max-width: 760px) and (min-height: 521px), (max-width: 1100px) and (min-height: 521px) and (orientation: portrait) {
+  body.tv2 .board { grid-template-rows: 42px 0 minmax(0, 1fr) auto minmax(0, 1fr) 88px 42px; }
+  body.tv2 .board > #mhand { grid-row: 6; } body.tv2 .board > #mbar { grid-row: 7; z-index: 7; }
+  body.tv2 .field.mat { --mc-h: clamp(62px, calc(((100dvh - 274px) / 2 - 40px) * .61), 220px); --ml-h: calc(var(--mc-h) * .6); }
+  body.tv2 .opod.field.mat { --mc-h: clamp(62px, calc(((100dvh - 290px) / 2 - 40px) * .61), 220px); }
+  body.tv2 .field.mat .lane.creatures { flex: 1 1 0; min-height: 0; padding: 2px 4px 6px; }
+  body.tv2 .field.mat .mat-row { flex: none; height: calc(var(--ml-h) + 12px); max-height: none; }
+  body.tv2 .hand.me { --hand-h: 108px; --hand-w: 77px; }
+  body.tv2 .midbar { flex-wrap: wrap; gap: 4px 6px; }
+  body.tv2 .phases { flex: 1 1 calc(100% - 82px); }
+  body.tv2 .pbar.me { margin: 0 -6px; padding: 0 10px 2px; align-items: center; background: linear-gradient(180deg, transparent, rgba(5,6,14,.94) 38%); }
+  body.tv2 .prompt { flex: 1 1 130px; order: 5; font-size: 12px; line-height: 1.3; padding: 0 4px; }
+  body.tv2 .actions { flex: 0 1 auto; order: 6; margin-left: auto; }
+  body.tv2 .actions .btn { flex: 0 1 auto; padding: 8px 14px; font-size: 13px; }
+  body.tv2 .midbar .spacer { display: none; }
+  body.tv2 .board > .opods { grid-template-columns: var(--tabcols, repeat(3, 1fr)); grid-template-rows: 50px minmax(0, 1fr); }
+  body.tv2 .opods .pod-head { grid-row: 1; grid-column: var(--i); display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-rows: 14px 25px; align-content: center; align-items: center; gap: 2px 5px; padding: 3px 5px; }
+  body.tv2 .opods .pod-head .avatar { grid-area: 1 / 1 / 3 / 2; }
+  body.tv2 .opods .pod-who { display: contents; }
+  body.tv2 .opods .pod-name { grid-area: 1 / 2 / 2 / 4; } body.tv2 .pod-name b { font-size: 10.5px; }
+  body.tv2 .opods .pod-stats { grid-area: 2 / 2 / 3 / 3; } body.tv2 .opods .pod-life { grid-area: 2 / 3 / 3 / 4; }
+  body.tv2 .opods .pod-head .pod-tag { grid-area: 1 / 2 / 2 / 4; justify-self: stretch; text-align: center; z-index: 1; }
+  body.tv2 .opods .pod-cmdbox { grid-area: 1 / 4 / 3 / 5; }
+  body.tv2 .opods .pod-head:has(.pod-tag:not(:empty):not(.idle)) .pod-name { visibility: hidden; }
+  body.tv2 .opods .opod:not(.shown) .avatar:not(.targetable) { width: 24px; height: 24px; font-size: 14px; }
+  body.tv2 .opods .pod-stats .zchip { padding: 0 3px; border: 0; background: none; }
+  body.tv2 .opods .opod.shown .pod-body { grid-row: 2; grid-column: 1 / -1; }
+}
+
+/* tablets: portrait gets roomier pieces, landscape keeps the side-by-side opponents */
+@media (min-width: 761px) and (max-width: 1100px) and (min-height: 521px) and (orientation: portrait) {
+  body.tv2 .board { grid-template-rows: 48px 0 minmax(0, 1fr) auto minmax(0, 1fr) 132px 46px; padding: 0 12px; }
+  body.tv2 .hand.me { --hand-h: 168px; --hand-w: 120px; }
+  body.tv2 .phase { font-size: 13px; padding: 7px 4px; } body.tv2 .prompt { font-size: 15px; } body.tv2 .actions .btn { font-size: 15px; padding: 10px 22px; }
+  body.tv2 .pod-name b { font-size: 13px; } body.tv2 .pod-zones { width: 52px; } body.tv2 .field.mat .lane { gap: 12px; }
+}
+@media (min-width: 761px) and (max-width: 1100px) and (min-height: 521px) and (orientation: landscape) {
+  body.tv2 .phases { flex: none; } body.tv2 .phase { font-size: 11px; padding: 6px 7px; }
+}
+
+/* landscape */
+@media (max-height: 520px) and (orientation: landscape) {
+  body.tv2 .board { grid-template-rows: 34px 0 minmax(0, 1fr) auto minmax(0, 1fr) 70px; }
+  body.tv2 .board > #mhand { grid-area: 6 / 1; margin-left: 150px; } body.tv2 .board > #mbar { grid-area: 6 / 1; justify-self: start; align-self: center; z-index: 7; width: 146px; flex-wrap: wrap; border-radius: 12px; padding: 4px 6px; gap: 3px 6px; background: rgba(8,11,26,.85); }
+  body.tv2 .pbar.me .pname { max-width: 60px; } body.tv2 .pbar.me .spacer { display: none; }
+  body.tv2 .field.mat { --mc-h: clamp(48px, calc((100dvh - 158px) / 2 - 22px), 150px); --ml-h: calc(var(--mc-h) * .8); }
+  body.tv2 .opod.field.mat { --mc-h: clamp(48px, calc((100dvh - 158px) / 2 + 4px), 150px); }
+  body.tv2 .field.mat .lane { align-items: center; padding: 3px 5px; }
+  body.tv2 .field.mat .lane.creatures { flex: 1.3 1 0; } body.tv2 .field.mat .mat-row { flex: 1 1 0; min-width: 0; max-height: none; height: auto; }
+  body.tv2 .hand.me { --hand-h: 98px; --hand-w: 70px; padding-top: 4px; }
+  body.tv2 .midbar { gap: 6px; } body.tv2 .phases { flex: 0 1 330px; }
+  body.tv2 .prompt { font-size: 12px; line-height: 1.25; flex: 1 1 90px; min-width: 90px; overflow-wrap: normal; text-align: right; }
+  body.tv2 .actions { flex-wrap: nowrap; } body.tv2 .actions .btn { padding: 6px 14px; font-size: 12.5px; min-height: 34px; }
+  body.tv2 .midbar .spacer { display: none; }
+  body.tv2 .board > .opods { grid-template-columns: 146px minmax(0, 1fr); grid-template-rows: repeat(var(--alive, 3), minmax(0, 1fr)); }
+  body.tv2 .opods .pod-head { grid-column: 1; grid-row: var(--i); padding: 2px 6px; gap: 5px; }
+  body.tv2 .opods .pod-head .pod-tag { position: absolute; left: 38px; top: auto; bottom: 2px; max-width: 66px; padding: 0 4px; }
+  body.tv2 .opods .pod-head:has(.pod-tag:not(:empty):not(.idle)) .pod-stats, body.tv2 .opods .opod.shown .pod-cmdbox { display: none; }
+  body.tv2 .opods .pod-head:has(.pod-tag:not(:empty):not(.idle)) .pod-who { align-self: flex-start; }
+  body.tv2 .opods .opod.shown .pod-body { grid-column: 2; grid-row: 1 / -1; }
+  body.tv2 .opods .opod.field.mat .pod-lanes { flex-direction: row-reverse; }
+  body.tv2 .mat-zones .pile { width: 26px; height: 35px; }
+}
+@media (max-width: 760px), (max-height: 520px), (max-width: 1100px) and (orientation: portrait) {
+  body.tv2 .banner { font-size: 22px; line-height: 1.2; padding: 0 16px; top: 42%; letter-spacing: .06em; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  body.tv2 .mcoach:not(.full) { left: 150px; flex-direction: row; align-items: center; gap: 10px; padding: 6px 10px; }
+  body.tv2 .mcoach:not(.full) .ctext { flex: 1; } body.tv2 .mcoach:not(.full) .crow { margin: 0; flex: none; }
+}
+
+body.standalone .ygo { display: none !important; }

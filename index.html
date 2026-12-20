@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d1330">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Rogue Planeswalker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <meta name="description" content="A free fan-made Magic: The Gathering roguelike deckbuilder. Pick a hero, open boosters, build a deck and beat the Champion. Plays in your browser on computer and phone.">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/icons/icon-180.png">
+  <link rel="stylesheet" href="css/style.css?v=5db43c1d">
+  <link rel="stylesheet" href="css/table.css?v=253a7a08">
+  <link rel="stylesheet" href="css/mobile.css?v=6e9e1af9">
+  <link rel="stylesheet" href="css/rogue.css?v=9a16b616">
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand" onclick="UI.rogueTitle()">🧭<span class="full"> ROGUE PLANESWALKER</span></div>
+    <div class="spacer"></div>
+    <button class="btn small ghost" onclick="UI.rogueRun()">🗺️<span class="lbl"> Run</span></button>
+    <button class="btn small ghost" onclick="UI.newToMagic()" title="A short walkthrough of the basics of Magic">🌱<span class="lbl"> New to Magic</span></button>
+    <button class="btn small ghost" onclick="UI.openGlossary()">📖<span class="lbl"> Glossary</span></button>
+    <button class="btn small ghost musicbtn" onclick="RogueMusic.toggle()">🎵</button>
+    <button class="btn small ghost" id="settingsBtn" onclick="UI.openSettings()">⚙</button>
+  </div>
+  <div class="app" id="app"><p style="padding:40px;text-align:center">Shuffling the cards…</p></div>
+  <script src="js/config.js?v=1278e214"></script>
+  <script src="js/data/carddb.js?v=aba05d2b"></script>
+  <script src="js/data/library.js?v=a3c816b1"></script>
+  <script src="js/data/backfaces.js?v=bee7666f"></script>
+  <script src="js/data/precons.js?v=56c459cc"></script>
+  <script src="js/data/decks.js?v=20f5b17d"></script>
+  <script src="js/data/homebrew.js?v=a9f0ba31"></script>
+  <script src="js/data/glossary.js?v=3f934316"></script>
+  <script src="js/data/rogue-pool.js?v=ff364bb1"></script>
+  <script src="js/cards.js?v=adf41c97"></script>
+  <script src="js/engine.js?v=510256ff"></script>
+  <script src="js/ai.js?v=fa6eb01b"></script>
+  <script src="js/decks-util.js?v=6318b961"></script>
+  <script src="js/advisor.js?v=a8eec41b"></script>
+  <script src="js/coach.js?v=9e3f7ea8"></script>
+  <script src="js/scryfall.js?v=47bdf3fa"></script>
+  <script src="js/ui-common.js?v=174b3e8b"></script>
+  <script src="js/review.js?v=2699c4d3"></script>
+  <script src="js/ui-battle.js?v=6a770615"></script>
+  <script src="js/ui-menus.js?v=5e82c180"></script>
+  <script src="js/rogue-bonus.js?v=66061a0d"></script>
+  <script src="js/rogue-fx.js?v=7a429766"></script>
+  <script src="js/rogue-living.js?v=7ddb99e9"></script>
+  <script src="js/rogue-wheel.js?v=5b382f73"></script>
+  <script src="js/rogue-look.js?v=ca82d641"></script>
+  <script src="js/rogue-music.js?v=cfcfe169"></script>
+  <script src="js/rogue-share.js?v=fd8dfb0e"></script>
+  <script src="js/rogue.js?v=03493907"></script>
+  <script src="js/main.js?v=ed744d68"></script>
+<!-- Rogue Planeswalker — unofficial fan content. Magic: The Gathering and its card images are © Wizards of the Coast; card data and images from Scryfall. Not approved or endorsed by Wizards. Music: CC0 tracks by CodeManu, RandomMind, cynicmusic, Juhani Junkala, Emma_MA and Cethiel, from OpenGameArt.org. -->
+</body>
+</html>

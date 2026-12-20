@@ -1,0 +1,14 @@
+{
+  "name": "Rogue Planeswalker",
+  "short_name": "Planeswalker",
+  "description": "A fan-made Magic: The Gathering roguelike deckbuilder",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#07120f",
+  "theme_color": "#0d1330",
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
