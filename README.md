@@ -6,7 +6,11 @@ Pick a hero, open booster packs, build a deck from what you pull, and fight your
 
 ## Play
 
-Open the game's web page and press **New Run**. Your progress is saved in your own browser.
+**[▶ Play it now in your browser](https://neverrelmer.github.io/rogue-planeswalker/)**
+
+Press **New Run** to start. Your progress is saved in your own browser.
+
+Want a copy on your computer? Get the zip from the [latest release](https://github.com/NeverRelmer/rogue-planeswalker/releases/latest), unzip it and open the file inside.
 
 On a phone, use **Add to Home Screen** in the browser menu to keep it like an app.
 
