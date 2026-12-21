@@ -437,17 +437,46 @@
         ${item('codex', 'Relic Gallery', `${found().length} of ${ALL_RELICS().length} found`)}
         ${item('look', 'Appearance', LOOK.fresh().length ? `${LOOK.fresh().length} new look${LOOK.fresh().length > 1 ? 's' : ''} to try on!` : 'Card backs and colours', LOOK.fresh().length ? 'hot' : '')}
         ${item('records', 'Records', `${p.wins} duel wins · ${p.champs} Champion wins`)}
-        <div class="rg-menu-foot">${p.exp || p.basicsSeen || p.runs ? '<button class="rg-ml" data-v="newbie">New to Magic</button>' : ''}<button class="rg-ml" data-v="friend">Open a friend's run</button><button class="rg-ml" data-v="gloss">Glossary</button><button class="rg-ml" data-v="credits">Credits</button><button class="rg-ml" data-v="settings">Settings</button><button class="rg-ml musicbtn" data-v="music">🎵 Music</button>${UI.standalone ? '' : '<button class="rg-ml" data-v="home">Academy</button>'}</div>
+        <div class="rg-menu-foot">${p.exp || p.basicsSeen || p.runs ? '<button class="rg-ml" data-v="newbie">New to Magic</button>' : ''}<button class="rg-ml" data-v="friend">Open a friend's run</button><button class="rg-ml" data-v="gloss">Glossary</button><button class="rg-ml" data-v="news">What's new</button><button class="rg-ml" data-v="credits">Credits</button><button class="rg-ml" data-v="settings">Settings</button><button class="rg-ml musicbtn" data-v="music">🎵 Music</button>${UI.standalone ? '' : '<button class="rg-ml" data-v="home">Academy</button>'}</div>
       </nav></div>
       <div class="rg-ts-rank">${rankBar(p)}</div></div></div></div>`;
     LIVE.add($('.rg-ts-man', s), 'garden', IMG.garden, { css: true });
+    newsCheck();
     const acts = {
-      continue: () => FX.portal(() => show(null)), music: () => MUSIC.toggle(), newbie: () => newToMagic(go), friend: openShared, credits: creditsScreen, gloss: () => UI.openGlossary(), settings: () => UI.openSettings(), home: () => UI.go('home'),
+      continue: () => FX.portal(() => show(null)), music: () => MUSIC.toggle(), newbie: () => newToMagic(go), friend: openShared, credits: creditsScreen, news: () => whatsNew(), gloss: () => UI.openGlossary(), settings: () => UI.openSettings(), home: () => UI.go('home'),
       cmd: () => cmdOpen ? newGame('cmd') : toast('The Commander Gauntlet opens at rank 2. Keep winning!'), classic: () => newGame('classic')
     };
     s.querySelectorAll('[data-v]').forEach(b => b.onclick = () => (acts[b.dataset.v] || (() => show(b.dataset.v)))());
   }
   // who made this possible, said the way the maker would say it
+  // "What's new": players who already played see it once after an update; anyone can open it again from the menu
+  const NEWS = { id: '1.0.2', items: [
+    ['📖', 'A new main menu', 'The main menu is an open spell book now. On a phone it turns into one page, with big buttons near the bottom so you can use it with one thumb.'],
+    ['🛒', 'An easier shop on phones', 'Tabs at the top for Cards, Packs, Potion and Relics, two cards to a row, and Reroll, Edit deck and Leave always at the bottom.'],
+    ['✨', 'Bonus coins for good plays', 'Taking no damage, a comeback, a clean duel with no mistakes, wiping their board and more give extra coins. Doing the same one every duel pays less, so mix it up. Skip it for a duel or two and it is worth full again.'],
+    ['❤️', 'Overheal', 'You can heal past your normal life during a duel (shown in gold). After a duel you keep up to 5 extra, plus 5 more for each boss you beat. No limit in the endless part. Enemies can overheal too.'],
+    ['🧪', 'Health looks like a potion', 'Your life is shown as the same potion bottle the shop sells.'],
+    ['🏺', 'Life relics redone', 'They work with the new rules, and there are two new ones: Chalice of Life and Phial of Galadriel.'],
+    ['🌈', 'Foil odds', 'Foils are more likely after a boss than after a normal duel, but not every time.'],
+    ['🏔', 'Tidier lands', 'Tapped lands stack too, and the lands row keeps the same size.'],
+    ['💾', 'Safer saves', 'The game updates itself when you open or refresh it (never mid-duel). Your save keeps a backup copy, and if the page closes in the middle of a duel, that duel starts again.'],
+    ['🙏', 'Credits', 'There is a Credits page in the menu now.']
+  ] };
+  function whatsNew(auto) {
+    const box = el('div', 'rg-credits rg-news', `<h2>${auto ? 'Thanks for playing!' : "What's new"}</h2>
+      <p>${auto ? 'The game just got an update. Here is what changed, just so you know:' : 'The latest changes to the game:'}</p>
+      <ul class="rg-news-list">${NEWS.items.map(([i, t, d]) => `<li><span class="ic">${i}</span><span><b>${esc(t)}</b><small>${esc(d)}</small></span></li>`).join('')}</ul>
+      <p class="muted">Found a problem? All complaints are welcome on the <a href="https://github.com/NeverRelmer/rogue-planeswalker/issues" target="_blank" rel="noopener">GitHub page</a>.</p>
+      <div class="row"><button class="btn gold">Let's play!</button></div>`);
+    const md = modal(box, { width: 'min(560px,96vw)' }); $('.btn', box).onclick = md.close;
+  }
+  function newsCheck() {
+    if (store.get('rogue.news', null) === NEWS.id) return;
+    const p = profile(), played = p.runs > 0 || p.wins > 0 || p.xp > 0 || !!run;
+    if (!played) { store.set('rogue.news', NEWS.id); return; } // brand-new players don't need a change list
+    clearTimeout(newsCheck.t); // it only counts as seen once it is really on screen
+    newsCheck.t = setTimeout(() => { if (view === 'title' && !document.querySelector('.overlay') && store.get('rogue.news', null) !== NEWS.id) { store.set('rogue.news', NEWS.id); whatsNew(true); } }, 900);
+  }
   function creditsScreen() {
     const link = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
     const music = (window.RogueMusic ? RogueMusic.CREDITS : []).map(([t, by]) => `<li>${esc(t)} by ${esc(by)}</li>`).join('');

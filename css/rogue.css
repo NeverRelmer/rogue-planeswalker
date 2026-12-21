@@ -931,3 +931,9 @@ body[data-screen="rogue"][data-rg="title"] { background: #0d0a07; }
 .rg-payout .rg-tired { margin-left: 6px; padding: 0 5px; border-radius: 6px; font-size: 11px; font-weight: 700; color: #ffb38a; background: rgba(255,120,60,.15); border: 1px solid rgba(255,140,90,.4); cursor: help; }
 /* reward rows: a long label wraps on its own line, the amount stays beside it */
 .rg-payout .row > span { flex: 1 1 auto; min-width: 0; } .rg-payout .row > .spacer { flex: 0 0 8px; } .rg-payout .row > b { flex: none; align-self: center; }
+/* "What's new" after an update */
+.rg-news-list { list-style: none; padding: 0 !important; margin: 6px 0 12px !important; display: grid; gap: 10px; }
+.rg-news-list li { display: flex; gap: 12px; align-items: flex-start; }
+.rg-news-list .ic { flex: none; width: 34px; height: 34px; display: grid; place-items: center; font-size: 18px; border-radius: 50%; background: rgba(232,201,135,.12); border: 1px solid rgba(232,201,135,.35); }
+.rg-news-list b { display: block; color: #e8c987; } .rg-news-list small { display: block; font-size: 13.5px; line-height: 1.4; opacity: .9; }
+.rg-news .row { position: sticky; bottom: -1px; margin: 12px -4px 0; padding: 14px 4px 2px; background: linear-gradient(180deg, transparent, #241a12 40%); }

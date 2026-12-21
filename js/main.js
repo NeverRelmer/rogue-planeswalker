@@ -11,7 +11,7 @@
   UI.go('rogue');
 // look for a newer version when the page opens or comes back into view
 (function () {
-  var BUILD = '2120f7c1', busy = function () { return !!(window.UI && UI.battle && UI.battle.active); };
+  var BUILD = '7177e6f9', busy = function () { return !!(window.UI && UI.battle && UI.battle.active); };
   function check() {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (v) {
       if (!v || !v.build || v.build === BUILD) return;
