@@ -941,3 +941,10 @@ body .field.mat .lane .cardpile.cardpile > .card.tapped + .card.tapped { margin-
 @media (max-height: 520px) { .paybox { max-height: 78dvh; padding: 8px 12px; gap: 6px; } .payhead b { font-size: 15px; } .payland, .payland .pl { width: 56px; } .payland .card { --card-w: 56px; --card-h: 78px; } }
 .helpers { display: grid; gap: 12px; margin: 0; padding: 12px 14px; border: 1px solid rgba(255,255,255,.25); border-radius: 10px; } .helpers legend { padding: 0 6px; font-weight: 700; } .helpers .btn { justify-self: start; }
 .mcoach .cwho { display: block; margin-bottom: 3px; font-size: 1.1em; color: #d6bdff; }
+/* lands: one row that keeps its size. Tapped lands stack like untapped ones, and a turned land gets room on both sides so it never covers its neighbour */
+body .field.mat .lane.lands { flex-wrap: nowrap; align-content: center; }
+body .field.mat .lane.lands > .landpile.tapped > .card, body .field.mat .lane.lands > .card.tapped { margin-inline: max(0px, calc((var(--card-h) * .85 - var(--card-w)) / 2)); }
+/* every land, pile or not, is as tall as the tallest pile, so tapping, untapping or playing a land never resizes the row */
+body .field.mat .lane.lands > .card, body .field.mat .lane.lands > .attach-stack { margin-bottom: 26px; }
+body .field.mat .lane.lands > .landpile { padding-bottom: max(0px, calc(26px - (var(--n, 2) - 1) * var(--step))); }
+body .field.mat .lane.lands > .landghost { visibility: hidden; pointer-events: none; background: none; border: 0; box-shadow: none; }

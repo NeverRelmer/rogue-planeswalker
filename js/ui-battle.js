@@ -869,13 +869,15 @@
       // Arena-style stacking: identical permanents (same name and same state) share one pile; each card stays clickable.
       const stateKey = c => [c.name, c.tapped ? 1 : 0, c.attacking ? 1 : 0, c.blocking ? c.blocking.id : 0, c.damage || 0, JSON.stringify(c.counters || {}),
         g.isCreature(c) ? g.power(c) + '/' + g.toughness(c) : '', (c.sick && !g.has(c, 'haste')) ? 1 : 0, c.token ? 1 : 0, g.keywords(c).join(',')].join('|');
-      const stackUp = (list, cls) => {
+      // a land only differs by being tapped (or by counters): one played this turn still joins its pile
+      const landKey = c => g.isCreature(c) ? stateKey(c) : [c.name, c.tapped ? 1 : 0, JSON.stringify(c.counters || {}), c.token ? 1 : 0].join('|');
+      const stackUp = (list, cls, key = stateKey) => {
         const out = [], piles = new Map();
         list.forEach(c => {
           if (attached.get(c.id)) { out.push(wrap(c)); return; }
-          const k = stateKey(c);
+          const k = key(c);
           let pile = piles.get(k);
-          if (!pile) { pile = el('div', cls); piles.set(k, pile); out.push(pile); }
+          if (!pile) { pile = el('div', cls + (c.tapped ? ' tapped' : '')); piles.set(k, pile); out.push(pile); }
           pile.appendChild(wrap(c));
         });
         return out.map(n => {
@@ -890,8 +892,9 @@
       oth.replaceChildren(...stackUp(others, 'cardpile'));
       oth.classList.toggle('empty', !others.length);
       // lands: same name + same state (tapped or untapped) stack into one pile
-      const landNodes = stackUp(lands.sort((a, b) => a.name.localeCompare(b.name) || (a.tapped - b.tapped)), 'landpile');
-      lan.replaceChildren(...landNodes);
+      const landNodes = stackUp(lands.sort((a, b) => a.name.localeCompare(b.name) || (a.tapped - b.tapped)), 'landpile', landKey);
+      // an empty lands row keeps a hidden card's room, so the row is the same size from the first turn on
+      lan.replaceChildren(...(landNodes.length ? landNodes : [el('div', 'card landghost')]));
       this.fitLane(cre); this.fitLane(lan); this.fitLane(oth);
     }
     // shrink cards in a row only when there are too many to fit side by side
