@@ -796,3 +796,9 @@ body.rgduel[data-screen="battle"] .field.me .card.back::after { display: none; }
 .rg-newlook b { display: block; font-size: 17px; color: #5a3410; } .rg-newlook .pv { flex: none; width: 50px; height: 70px; border-radius: 5px; box-shadow: 0 3px 8px rgba(0,0,0,.5); }
 @media (max-width: 760px) { .rg-looks { grid-template-columns: repeat(3, 1fr); gap: 16px 6px; } .rg-looks.th { grid-template-columns: repeat(2, 1fr); } .rg-lookcard .bkp { width: 88px; height: 123px; } .rg-lookcard b { font-size: 14px; } .rg-lookopt { padding: 12px; } }
 @media (prefers-reduced-motion: reduce) { .rg-newlook { animation: none; } }
+/* credits */
+.rg-credits { max-height: min(78vh, 760px); overflow-y: auto; line-height: 1.5; }
+.rg-credits h3 { margin: 18px 0 6px; color: #e8c987; font-size: 17px; }
+.rg-credits p { margin: 0 0 10px; } .rg-credits ul { margin: 0 0 10px; padding-left: 20px; }
+.rg-credits a { color: #ffd88a; } .rg-credits .rg-legal { font-size: 12px; margin-top: 18px; }
+.rg-credits .row { justify-content: flex-end; margin-top: 12px; }

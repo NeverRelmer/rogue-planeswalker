@@ -415,15 +415,37 @@
         ${item('codex', 'Relic Gallery', `${found().length} of ${ALL_RELICS().length} found`)}
         ${item('look', 'Appearance', LOOK.fresh().length ? `${LOOK.fresh().length} new look${LOOK.fresh().length > 1 ? 's' : ''} to try on!` : 'Card backs and colours', LOOK.fresh().length ? 'hot' : '')}
         ${item('records', 'Records', `${p.wins} duel wins · ${p.champs} Champion wins`)}
-        <div class="rg-menu-foot">${p.exp || p.basicsSeen || p.runs ? '<button class="rg-ml" data-v="newbie">New to Magic</button>' : ''}<button class="rg-ml" data-v="friend">Open a friend's run</button><button class="rg-ml" data-v="gloss">Glossary</button><button class="rg-ml" data-v="settings">Settings</button><button class="rg-ml musicbtn" data-v="music">🎵 Music</button>${UI.standalone ? '' : '<button class="rg-ml" data-v="home">Academy</button>'}</div>
+        <div class="rg-menu-foot">${p.exp || p.basicsSeen || p.runs ? '<button class="rg-ml" data-v="newbie">New to Magic</button>' : ''}<button class="rg-ml" data-v="friend">Open a friend's run</button><button class="rg-ml" data-v="gloss">Glossary</button><button class="rg-ml" data-v="credits">Credits</button><button class="rg-ml" data-v="settings">Settings</button><button class="rg-ml musicbtn" data-v="music">🎵 Music</button>${UI.standalone ? '' : '<button class="rg-ml" data-v="home">Academy</button>'}</div>
       </nav></div>
       <div class="rg-ts-rank">${rankBar(p)}</div></div>`;
     LIVE.add($('.rg-ts-man', s), 'garden', IMG.garden, { css: true });
     const acts = {
-      continue: () => FX.portal(() => show(null)), music: () => MUSIC.toggle(), newbie: () => newToMagic(go), friend: openShared, gloss: () => UI.openGlossary(), settings: () => UI.openSettings(), home: () => UI.go('home'),
+      continue: () => FX.portal(() => show(null)), music: () => MUSIC.toggle(), newbie: () => newToMagic(go), friend: openShared, credits: creditsScreen, gloss: () => UI.openGlossary(), settings: () => UI.openSettings(), home: () => UI.go('home'),
       cmd: () => cmdOpen ? newGame('cmd') : toast('The Commander Gauntlet opens at rank 2. Keep winning!'), classic: () => newGame('classic')
     };
     s.querySelectorAll('[data-v]').forEach(b => b.onclick = () => (acts[b.dataset.v] || (() => show(b.dataset.v)))());
+  }
+  // who made this possible, said the way the maker would say it
+  function creditsScreen() {
+    const link = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
+    const music = (window.RogueMusic ? RogueMusic.CREDITS : []).map(([t, by]) => `<li>${esc(t)} by ${esc(by)}</li>`).join('');
+    const box = el('div', 'rg-credits', `<h2>Credits</h2>
+      <h3>Huge thanks to Rogue Duelist</h3>
+      <p>This game wouldn't exist without ${link('https://thronior.itch.io/ygo-rogue', 'Yu-Gi-Oh! Rogue Duelist by Thronior')}. I found it, played it a lot, and wanted a Magic version of it. The run layout, the card wheel, the shop, the relics, and picking a hero and building your deck as you go all come from that game.</p>
+      <p>Thronior came up with the idea and did the base work, so they deserve all the flowers for it. If you like this one, please go play Rogue Duelist too. No code or art was taken from it. It was the main thing I kept going back to as a reference.</p>
+      <h3>How it was made</h3>
+      <p>I'll be honest, this is decently vibe coded. Most of it was made with AI (Claude), with some personal coding from me and a lot of playing and testing to make sure the cards do what they say. So there will be some bugs.</p>
+      <h3>Just for fun</h3>
+      <p>This is purely for fun and not for profit. It's free and it always will be.</p>
+      <h3>Complaints are welcome</h3>
+      <p>If something is broken, a card doesn't do what it says, or something just bugs you, let me know. All complaints are welcome. ${link('https://github.com/NeverRelmer/rogue-planeswalker/issues', 'Tell me here')}.</p>
+      <h3>Thanks also to</h3>
+      <ul><li>${link('https://scryfall.com', 'Scryfall')} for the card data and card pictures</li><li>Flavio Greco Paglia for the main menu picture (© Wizards of the Coast)</li></ul>
+      <h3>Music</h3>
+      <p class="muted">All free to use (CC0), from OpenGameArt.org.</p><ul>${music}</ul>
+      <p class="muted rg-legal">Rogue Planeswalker is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.</p>
+      <div class="row"><button class="btn gold">Close</button></div>`);
+    const md = modal(box, { width: 'min(600px,96vw)' }); $('.btn', box).onclick = md.close;
   }
   // starting over asks first when a run is in progress
   async function newGame(v) {
