@@ -282,6 +282,10 @@
   const relicSum = k => relics().reduce((s, r) => s + (r[k] || 0), 0);
   const baseLife = () => isCmd() ? 30 : 20;
   const maxLife = () => baseLife() + relicSum('maxLife') + 5 * (run.loop || 0) - (lvl() >= 2 ? 3 : 0);
+  // life you gain in a duel can take you over your normal life, but after the duel you keep at most this much:
+  // 5 over normal at first, and 5 more for every boss you beat (it never goes back down)
+  const bossWins = () => run.bossWins != null ? run.bossWins : act();
+  const overLimit = () => maxLife() + 5 * (1 + bossWins());
   const priceOf = base => Math.max(1, Math.round(base * (1 - relicSum('discount') + (lvl() >= 5 ? 0.2 : 0))));
   const deckCount = () => sum(run.deck) + sum(run.basics);
   const minDeck = () => isCmd() ? Math.min(60, 40 + 10 * Math.floor(run.stage / 3)) - 1 : Math.min(40, 30 + 5 * Math.floor(run.stage / 3));
@@ -543,7 +547,7 @@
   function topBar(title, extra = '') {
     const rl = relics();
     return `<div class="rg-top"><div class="rg-title"><h2>${title}</h2>${isCmd() ? `<div class="rg-sub">👑 ${esc(run.cmdName)} ${pips(run.ident)}</div>` : ''}</div>
-      <div class="rg-stats"><span class="rg-stat life" title="Your life carries over between duels">❤️ ${run.life}<small>/${maxLife()}</small></span><span class="rg-stat coin">🪙 <b>${run.coins}</b></span><span class="rg-stat" title="Wins this run">🏆 ${run.wins}</span>
+      <div class="rg-stats"><span class="rg-stat life${run.life > maxLife() ? ' over' : ''}" title="Your life carries over between duels. Normal life is ${maxLife()}. Life you gain in a duel can take you over it, and you keep up to ${overLimit()} after the duel. Each boss you beat raises that by 5.">❤️ ${run.life}<small>/${maxLife()}</small><small class="rg-cap">max ${overLimit()}</small></span><span class="rg-stat coin">🪙 <b>${run.coins}</b></span><span class="rg-stat" title="Wins this run">🏆 ${run.wins}</span>
       <button class="btn small" data-rg="relics" title="Your relics">🏺 Relics (${rl.length})</button>${extra}<button class="btn small ghost" data-rg="help" title="Show the tip for this screen">❔</button><button class="btn small ghost" data-rg="menu" title="Main menu (your run is saved)">☰</button></div></div>`;
   }
   function wireTop(s, tipId) {
@@ -910,7 +914,8 @@
     const xp = o.kind === 'champion' ? 40 : o.kind === 'boss' ? 20 : 10;
     { const p = profile(); p.wins++; if (o.kind === 'boss') p.bosses++; p.colorWins = p.colorWins || {}; (isCmd() ? run.ident.split('') : colorsOfDeck(Object.keys(run.deck))).forEach(c => p.colorWins[c] = (p.colorWins[c] || 0) + 1); p.stage = Math.max(p.stage, run.stage + 1); setProfile(p); }
     const up = gainXP(xp);
-    run.life = Math.max(1, Math.min(res.life, maxLife()));
+    if (o.kind === 'boss') run.bossWins = bossWins() + 1;
+    run.life = Math.max(1, Math.min(res.life, overLimit()));
     if (o.kind === 'champion') { run.phase = 'won'; run.xpGain = finishRun(true) + xp; save(); return go(); }
     const base = 20 + 5 * act() + (o.kind === 'boss' ? 30 : 0);
     const speed = res.turns <= 10 ? 15 : res.turns <= 16 ? 8 : 0;
@@ -920,10 +925,10 @@
     const grew = Object.keys(run.deck).filter(n => BON.grown(n) !== n).sort().reverse(); grew.forEach(n => swapCopies(n, BON.grown(n), run.deck[n])); // growing cards get bigger
     const interest = Math.min(relicSum('interest') >= 0.2 ? 25 : 20, Math.floor(run.coins * relicSum('interest')));
     const heal = Math.max(0, 3 + relicSum('winHeal') + (o.kind === 'boss' ? 5 : 0));
-    const before = run.life; run.life = Math.min(maxLife(), run.life + heal);
+    const before = run.life; run.life = Math.max(run.life, Math.min(maxLife(), run.life + heal));
     const total = Math.max(0, base + speed + lifeB + extra + gilded + interest);
     run.coins += total;
-    run.payout = { lines: [['Victory', base], ['Quick win', speed], ['Life left', lifeB], ['Relics', extra], ['Foil cards', gilded], ['Interest', interest]].filter(x => x[1]), grew: grew.map(n => [BON.base(n), BON.BY[BON.bonusId(BON.grown(n))].tag]), total, healed: run.life - before, xp, rankUp: up };
+    run.payout = { lines: [['Victory', base], ['Quick win', speed], ['Life left', lifeB], ['Relics', extra], ['Foil cards', gilded], ['Interest', interest]].filter(x => x[1]), grew: grew.map(n => [BON.base(n), BON.BY[BON.bonusId(BON.grown(n))].tag]), total, healed: run.life - before, cap: o.kind === 'boss' ? overLimit() : 0, xp, rankUp: up };
     const cols = (o.colors || (PRESET_DECKS.find(x => x.id === o.preset) || {}).colors || '*').split('');
     const n = (o.kind === 'boss' ? 5 : 3) + relicSum('slots');
     run.lastCols = cols;
@@ -950,7 +955,7 @@
   function rewardScreen(s) {
     const deal = fresh; fresh = null;
     const p = run.payout || { lines: [], total: 0, healed: 0 };
-    s.innerHTML = topBar('🎁 Victory rewards') + `<div class="rg-payrow"><div class="panel rg-payout"><h3>+${p.total} 🪙</h3>${p.lines.map(([k, v]) => `<div class="row"><span>${k}</span><div class="spacer"></div><b>${v > 0 ? '+' : ''}${v}</b></div>`).join('')}${p.healed ? `<div class="row"><span>Healing</span><div class="spacer"></div><b>❤️ +${p.healed}</b></div>` : ''}${p.xp ? `<div class="row"><span>Planeswalker XP</span><div class="spacer"></div><b>✨ +${p.xp}</b></div>` : ''}${(p.grew || []).map(([n, t]) => `<div class="row"><span>${esc(n)} grew</span><div class="spacer"></div><b>🌱 ${t}</b></div>`).join('')}</div>
+    s.innerHTML = topBar('🎁 Victory rewards') + `<div class="rg-payrow"><div class="panel rg-payout"><h3>+${p.total} 🪙</h3>${p.lines.map(([k, v]) => `<div class="row"><span>${k}</span><div class="spacer"></div><b>${v > 0 ? '+' : ''}${v}</b></div>`).join('')}${p.healed ? `<div class="row"><span>Healing</span><div class="spacer"></div><b>❤️ +${p.healed}</b></div>` : ''}${p.cap ? `<div class="row rg-capup"><span>You can now keep up to</span><div class="spacer"></div><b>❤️ ${p.cap}</b></div>` : ''}${p.xp ? `<div class="row"><span>Planeswalker XP</span><div class="spacer"></div><b>✨ +${p.xp}</b></div>` : ''}${(p.grew || []).map(([n, t]) => `<div class="row"><span>${esc(n)} grew</span><div class="spacer"></div><b>🌱 ${t}</b></div>`).join('')}</div>
       ${p.rankUp ? `<div class="panel rg-rankup">🎉 <b>Rank ${p.rankUp}: ${rankName(p.rankUp)}!</b><br>You can unlock a new plane after this run (under Planes in the menu).</div>` : ''}</div>
       <h3>Your card rewards <span class="muted" style="font-size:13px">— you keep all of them. Reroll any card for ${priceOf(15)} 🪙${run.rerolls ? ` (${run.rerolls} free)` : ''}.</span></h3><div class="rg-cards rg-rewards"></div>
       <div class="row" style="justify-content:center;margin-top:18px"><button class="btn gold" id="ok">Keep these ▶</button></div>`;
@@ -998,7 +1003,7 @@
     run.relics.push(r.id); met([r.id], 2);
     setTimeout(checkFusion, 350);
     if (r.now && r.now.life) run.life += r.now.life;
-    run.life = Math.min(run.life, maxLife());
+    run.life = Math.min(run.life, overLimit());
     toast(`🏺 <b>${esc(r.name)}</b> is yours.`);
   }
 
@@ -1119,7 +1124,7 @@
     $('#heal', s).onclick = () => {
       if (full) return chat('full');
       const was = run.life;
-      buy(healCost, 'heal', () => { sh.heal++; run.life = Math.min(maxLife(), run.life + 5); });
+      buy(healCost, 'heal', () => { sh.heal++; run.life = Math.max(run.life, Math.min(maxLife(), run.life + 5)); });
       if (run.life > was) { const l = $('.rg-stat.life', s); FX.bump(l, true); FX.rise(l, '+' + (run.life - was), '#7dffae'); $('#heal', s).classList.add('drink'); }
     };
     $('#rr', s).onclick = () => buy(priceOf(20), 'reroll', () => { const h = sh.heal; run.shop = makeShop(); run.shop.heal = h; });
@@ -1136,7 +1141,7 @@
     run.relics = run.relics.filter(id => !f.pieces.includes(id)).concat(f.id); met([f.id], 2);
     if (!known(f.id)) store.set('rogue.fused', store.get('rogue.fused', []).concat(f.id));
     if (f.now && f.now.life) run.life += f.now.life;
-    run.life = Math.max(1, Math.min(run.life + Math.max(0, maxLife() - before), maxLife()));
+    run.life = Math.max(1, Math.min(run.life + Math.max(0, maxLife() - before), overLimit()));
     save();
     const box = el('div', 'rg-fusion', `<div class="rg-fusion-stage">${f.pieces.map((id, i) => `<div class="piece p${i}">${relicArt(RELIC(id))}</div>`).join('')}<div class="flash"></div></div><small>RELIC FUSION</small>${relicArt(f)}<h2>${esc(f.name)}</h2><p>${esc(f.text)}</p><button class="btn gold">Continue</button>`);
     const md = modal(box, { width: 'min(460px,96vw)', dismiss: false });

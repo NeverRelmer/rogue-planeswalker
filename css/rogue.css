@@ -802,3 +802,7 @@ body.rgduel[data-screen="battle"] .field.me .card.back::after { display: none; }
 .rg-credits p { margin: 0 0 10px; } .rg-credits ul { margin: 0 0 10px; padding-left: 20px; }
 .rg-credits a { color: #ffd88a; } .rg-credits .rg-legal { font-size: 12px; margin-top: 18px; }
 .rg-credits .row { justify-content: flex-end; margin-top: 12px; }
+/* life over normal: gold number, and the most you can keep after a duel */
+.rg-stat.life .rg-cap { margin-left: 6px; font-size: 11px; opacity: .75; }
+.rg-stat.life.over { color: #ffd77a; text-shadow: 0 0 8px rgba(255,200,90,.45); }
+.rg-capup b { color: #ffd77a; }
