@@ -48,7 +48,7 @@
   CHARS.forEach(c => c.icon = ICONS[c.id]);
   const DIFF = ['', 'Easy', 'Medium', 'Tricky', 'Hard', 'Expert'];
   // Challenge levels (per character): beat the Champion to unlock the next one. Effects stack.
-  const LEVELS = ['Normal', 'Opponents start with full life from the first duel.', 'Your life limit is 3 lower.', 'Bosses bring one more curse.', 'Opponents\' creatures get +0/+1.', 'Shop prices are 20% higher.'];
+  const LEVELS = ['Normal', 'Opponents start with full life from the first duel.', 'Your normal life is 3 lower.', 'Bosses bring one more curse.', 'Opponents\' creatures get +0/+1.', 'Shop prices are 20% higher.'];
 
   // ---------------- progression ----------------
   const START_PLANES = ['found', 'core'];
@@ -154,8 +154,10 @@
     { id: 'urn', art: 'Treasure Map', name: 'Treasure Map', price: 55, text: 'Earn 12 more coins after each victory.', winCoins: 12 },
     { id: 'scale', art: 'Dragon\'s Hoard', name: 'Dragon\'s Hoard', price: 85, text: 'After each victory, earn interest: 15% of your coins (up to 20).', interest: 0.15 },
     { id: 'sigil', art: 'Mox Amber', name: 'Mox Amber', price: 75, text: 'Shop prices are 15% lower.', discount: 0.15 },
-    { id: 'feather', art: 'Elixir of Vitality', name: 'Elixir of Vitality', price: 60, text: 'Heal 3 more life after each victory.', winHeal: 3 },
-    { id: 'ankh', art: 'Ankh of Mishra', name: 'Ankh of Mishra', price: 70, text: 'When you get it, gain 5 life. Your life limit goes up by 5.', maxLife: 5, now: { life: 5 } },
+    { id: 'feather', art: 'Elixir of Vitality', name: 'Elixir of Vitality', price: 60, text: 'Heal 3 more life after each victory. This can take you past your normal life.', winHeal: 3 },
+    { id: 'chalice', art: 'Chalice of Life', name: 'Chalice of Life', price: 75, text: 'You can keep 5 more extra life after each duel.', overCap: 5 },
+    { id: 'phial', art: 'Phial of Galadriel', name: 'Phial of Galadriel', price: 70, text: 'Start each duel with 3 extra life. This can take you past your normal life.', duelLife: 3 },
+    { id: 'ankh', art: 'Ankh of Mishra', name: 'Ankh of Mishra', price: 70, text: 'When you get it, gain 5 life. Your normal life goes up by 5.', maxLife: 5, now: { life: 5 } },
     { id: 'satchel', art: 'Bag of Holding', name: 'Bag of Holding', price: 80, text: 'One more card reward after each victory.', slots: 1 },
     { id: 'lucky', art: 'Wand of Wonder', name: 'Wand of Wonder', price: 60, text: 'Your first card-reward reroll after each victory is free.', freeReroll: 1 }
   ];
@@ -163,7 +165,7 @@
   const SHADOW = [
     { id: 'bloodpact', art: 'Phyrexian Arena', name: 'Phyrexian Arena', text: 'Creatures you control get +1/+1.', bad: 'Lose 1 life at the end of each of your turns.', mods: [{ k: 'anthem', p: 1, t: 1 }, { k: 'endLose', n: 1 }] },
     { id: 'glass', art: 'Sword of Fire and Ice', name: 'Blade of Ruin', text: 'Creatures you control get +2/+0.', bad: 'You take 50% more combat damage.', mods: [{ k: 'anthem', p: 2, t: 0 }, { k: 'exposed' }] },
-    { id: 'greed', art: 'Mana Vault', name: 'Mana Vault', text: 'Earn 35 more coins after each victory.', bad: 'Your life limit is 5 lower.', winCoins: 35, maxLife: -5 },
+    { id: 'greed', art: 'Mana Vault', name: 'Mana Vault', text: 'Earn 35 more coins after each victory.', bad: 'Your normal life is 5 lower.', winCoins: 35, maxLife: -5 },
     { id: 'haste', art: 'Lightning Greaves', name: 'Lightning Greaves', text: 'Creatures you control have haste.', bad: 'Your opening hand has 1 fewer card.', mods: [{ k: 'anthem', p: 0, t: 0, kw: ['haste'] }, { k: 'hand', n: -1 }] },
     { id: 'hoard', art: 'Necropotence', name: 'Necropotence', text: 'Your opening hand has 2 extra cards.', bad: 'Heal 3 less life after each victory.', mods: [{ k: 'hand', n: 2 }], winHeal: -3 },
     { id: 'thorns', art: 'Sulfuric Vortex', name: 'Sulfuric Vortex', text: 'At your end step, deal 2 damage to each opponent.', bad: 'Your life gain is halved.', mods: [{ k: 'endBurn', n: 2 }, { k: 'halfGain' }] },
@@ -176,15 +178,15 @@
   // and a fusion that uses a shadow relic removes its drawback.
   const FUSED = [
     { id: 'f_kaldra', art: 'Sword of Kaldra', name: 'Avatar of Kaldra', pieces: ['sword', 'shield'], text: 'Creatures you control get +1/+1 and have vigilance.', mods: [{ k: 'anthem', p: 1, t: 1, kw: ['vigilance'] }] },
-    { id: 'f_elixir', art: 'Elixir of Immortality', name: 'Elixir of Immortality', pieces: ['spring', 'feather'], text: 'Gain 1 life at your upkeep. Heal 4 more life after each victory. Life limit +3.', mods: [{ k: 'upkeepGain', n: 1 }], winHeal: 4, maxLife: 3 },
+    { id: 'f_elixir', art: 'Elixir of Immortality', name: 'Elixir of Immortality', pieces: ['spring', 'feather'], text: 'Gain 1 life at your upkeep. Heal 4 more life after each victory, even past your normal life. Normal life +3.', mods: [{ k: 'upkeepGain', n: 1 }], winHeal: 4, maxLife: 3 },
     { id: 'f_lotus', art: 'Gilded Lotus', name: 'Gilded Lotus', pieces: ['urn', 'scale'], text: 'Earn 15 more coins after each victory, plus 20% interest (up to 25).', winCoins: 15, interest: 0.2 },
     { id: 'f_leng', art: 'Library of Leng', name: 'Library of Leng', pieces: ['eye', 'satchel'], text: 'Your opening hand has 1 extra card. Two more card rewards after each victory.', mods: [{ k: 'hand', n: 1 }], slots: 2 },
     { id: 'f_arms', art: 'Coat of Arms', name: 'Coat of Arms', pieces: ['tokens', 'tiny'], text: 'Creature tokens get +1/+1. Creatures with mana value 2 or less get +1/+1.', mods: [{ k: 'anthem', p: 1, t: 1, f: { token: true } }, { k: 'anthem', p: 1, t: 1, f: { cmcMax: 2 } }] },
     { id: 'f_vise', art: 'Howling Mine', name: 'Pyre of Torment', pieces: ['flame', 'seal'], text: 'Deal 1 damage to each opponent at your end step. Opponents start with 5 less life.', mods: [{ k: 'endBurn', n: 1 }], oppLife: -5 },
-    { id: 'f_sphere', art: 'Platinum Angel', name: 'Platinum Aegis', pieces: ['ward', 'ankh'], text: 'Damage from spells and abilities dealt to you is reduced by 1. Life limit +8.', mods: [{ k: 'shield', n: 1 }], maxLife: 8 },
+    { id: 'f_sphere', art: 'Platinum Angel', name: 'Platinum Aegis', pieces: ['ward', 'ankh'], text: 'Damage from spells and abilities dealt to you is reduced by 1. Normal life +8.', mods: [{ k: 'shield', n: 1 }], maxLife: 8 },
     { id: 'f_plate', art: 'Darksteel Plate', name: 'Darksteel Plate', pieces: ['glass', 'shield'], text: 'Creatures you control get +2/+1. (The Blade of Ruin\'s drawback is gone.)', mods: [{ k: 'anthem', p: 2, t: 1 }] },
     { id: 'f_embrace', art: 'Vampiric Embrace', name: 'Vampiric Covenant', pieces: ['bloodpact', 'spring'], text: 'Creatures you control get +1/+1. Gain 1 life at your upkeep. (No more life loss.)', mods: [{ k: 'anthem', p: 1, t: 1 }, { k: 'upkeepGain', n: 1 }] },
-    { id: 'f_hoard', art: 'Mirari', name: 'Mirari\'s Wake', pieces: ['greed', 'ankh'], text: 'Earn 35 more coins after each victory. Gain 5 life when fused. (Life limit back to normal.)', winCoins: 35, now: { life: 5 } },
+    { id: 'f_hoard', art: 'Mirari', name: 'Mirari\'s Wake', pieces: ['greed', 'ankh'], text: 'Earn 35 more coins after each victory. Gain 5 life when fused. (Mana Vault\'s lower life is gone.)', winCoins: 35, now: { life: 5 } },
     { id: 'f_boots', art: 'Swiftfoot Boots', name: 'Swiftfoot Boots', pieces: ['haste', 'eye'], text: 'Creatures you control have haste. (Your opening hand is back to normal.)', mods: [{ k: 'anthem', p: 0, t: 0, kw: ['haste'] }] },
     { id: 'f_obelisk', art: 'Obelisk of Urd', name: 'Obelisk of Urd', pieces: ['orbW', 'orbR'], text: 'White and red creatures you control get +1/+1.', mods: [{ k: 'anthem', p: 1, t: 1, f: { color: 'W' } }, { k: 'anthem', p: 1, t: 1, f: { color: 'R', notColor: 'W' } }] },
     { id: 'f_coalition', art: 'Coalition Relic', name: 'Coalition Relic', pieces: ['orbU', 'orbB'], text: 'Blue and black creatures you control get +1/+1.', mods: [{ k: 'anthem', p: 1, t: 1, f: { color: 'U' } }, { k: 'anthem', p: 1, t: 1, f: { color: 'B', notColor: 'U' } }] },
@@ -197,7 +199,7 @@
     { id: 'g_akroma', art: 'Akroma\'s Memorial', name: 'Akroma\'s Memorial', pieces: ['sword', 'ward', 'spring'], text: 'Creatures you control get +1/+0 and have first strike. Gain 1 life at your upkeep. Damage from spells and abilities dealt to you is reduced by 1.', mods: [{ k: 'anthem', p: 1, t: 0, kw: ['first strike'] }, { k: 'upkeepGain', n: 1 }, { k: 'shield', n: 1 }] },
     { id: 'g_ranks', art: 'Endless Ranks of the Dead', name: 'Endless Ranks of the Dead', pieces: ['zombie', 'tokens', 'seal'], text: 'Zombies and Skeletons you control get +1/+1. Creature tokens get +1/+1. Opponents start with 5 less life.', mods: [{ k: 'anthem', p: 1, t: 1, f: { sub: ['Zombie', 'Skeleton'] } }, { k: 'anthem', p: 1, t: 1, f: { token: true } }], oppLife: -5 },
     { id: 'g_banner', art: 'Vanquisher\'s Banner', name: 'Vanquisher\'s Banner', pieces: ['knight', 'soldier', 'eye'], text: 'Knights, Soldiers and Warriors you control get +1/+1 and have vigilance. Your opening hand has 1 extra card.', mods: [{ k: 'anthem', p: 1, t: 1, kw: ['vigilance'], f: { sub: ['Knight', 'Soldier', 'Warrior'] } }, { k: 'hand', n: 1 }] },
-    { id: 'g_sun', art: 'The Immortal Sun', name: 'The Immortal Sun', pieces: ['shield', 'ankh', 'feather'], text: 'Creatures you control get +0/+1. Heal 4 more life after each victory. Life limit +8.', mods: [{ k: 'anthem', p: 0, t: 1 }], winHeal: 4, maxLife: 8 }
+    { id: 'g_sun', art: 'The Immortal Sun', name: 'The Immortal Sun', pieces: ['shield', 'ankh', 'feather'], text: 'Creatures you control get +0/+1. Heal 4 more life after each victory, even past your normal life. Normal life +8.', mods: [{ k: 'anthem', p: 0, t: 1 }], winHeal: 4, maxLife: 8 }
   );
   const CURSES = [
     { id: 'frailty', art: 'Bone Saw', name: 'Cracked Blade', text: 'Your creatures get -1/-0.', mods: [{ k: 'anthem', p: -1, t: 0 }] },
@@ -239,6 +241,15 @@
   const rarityOf = name => index().rar[BON.base(name)] || 'c';
   const planeOf = name => index().plane[BON.base(name)];
   const cardPrice = n => priceOf(PRICE[rarityOf(n)] + (SHINE_PRICE[BON.finish(n)] || 0));
+  // Foil odds, each place rolls its own: { foil, full } per card. Full art only on rares and mythics.
+  // Bosses are the best place to find one, but even there it's not every time.
+  const FOIL_ODDS = {
+    pack: { foil: 0.01, full: 0.015 }, packRare: { foil: 0.03, full: 0.015 }, // booster packs (the rare slot is a bit luckier)
+    shop: { foil: 0.02, full: 0.01 },   // merchant's cards
+    duel: { foil: 0.03, full: 0.01 },   // rewards after a normal duel (about 1 screen in 16 has one)
+    boss: { foil: 0.06, full: 0.04 },   // rewards after a boss (with the extra roll below, about 2 bosses in 5)
+    bossExtra: 0.15                     // a boss with no foil yet gets one more chance to turn a card foil
+  };
   // now and then a card turns out to be a foil; only rares and mythics can be full art
   const shine = (n, foil, full) => 'rm'.includes(rarityOf(n)) && Math.random() < full ? BON.upgrade(n, true) : Math.random() < foil ? BON.upgrade(n, false) : n;
   const cxMax = () => rankOf(profile().xp) >= 2 ? 2 : 1;
@@ -259,7 +270,7 @@
     const slots = ['c', 'c', 'c', 'c', 'c', 'u', 'u', 'r'];
     const seen = new Set();
     for (const s of slots) { const n = drawCard(planes, c === '*' && Math.random() < 0.3 && run && run.colors ? pick(run.colors.split('')) || '*' : c, s, ident, seen); seen.add(n); out.push(n); }
-    const cards = out.map((n, i) => shine(n, i === 7 ? 0.04 : 0.015, 0.04));
+    const cards = out.map((n, i) => { const o = i === 7 ? FOIL_ODDS.packRare : FOIL_ODDS.pack; return shine(n, o.foil, o.full); });
     return cards;
   }
   const packName = pk => `${pk.p === '*' ? 'Planar' : (planeById(pk.p) || {}).name || pk.p}${pk.c && pk.c !== '*' ? ' · ' + CNAME[pk.c] : ''}`;
@@ -285,7 +296,11 @@
   // life you gain in a duel can take you over your normal life, but after the duel you keep at most this much:
   // 5 over normal at first, and 5 more for every boss you beat (it never goes back down)
   const bossWins = () => run.bossWins != null ? run.bossWins : act();
-  const overLimit = () => maxLife() + 5 * (1 + bossWins());
+  // in the endless part (after the first Champion) there is no limit at all
+  const endless = () => (run.loop || 0) > 0;
+  const overLimit = () => endless() ? Infinity : maxLife() + 5 * (1 + bossWins()) + relicSum('overCap');
+  const capText = () => endless() ? 'no limit' : 'max ' + overLimit();
+  const lifeVial = () => UI.lifeVial(run.life, maxLife(), overLimit());
   const priceOf = base => Math.max(1, Math.round(base * (1 - relicSum('discount') + (lvl() >= 5 ? 0.2 : 0))));
   const deckCount = () => sum(run.deck) + sum(run.basics);
   const minDeck = () => isCmd() ? Math.min(60, 40 + 10 * Math.floor(run.stage / 3)) - 1 : Math.min(40, 30 + 5 * Math.floor(run.stage / 3));
@@ -547,7 +562,7 @@
   function topBar(title, extra = '') {
     const rl = relics();
     return `<div class="rg-top"><div class="rg-title"><h2>${title}</h2>${isCmd() ? `<div class="rg-sub">👑 ${esc(run.cmdName)} ${pips(run.ident)}</div>` : ''}</div>
-      <div class="rg-stats"><span class="rg-stat life${run.life > maxLife() ? ' over' : ''}" title="Your life carries over between duels. Normal life is ${maxLife()}. Life you gain in a duel can take you over it, and you keep up to ${overLimit()} after the duel. Each boss you beat raises that by 5.">❤️ ${run.life}<small>/${maxLife()}</small><small class="rg-cap">max ${overLimit()}</small></span><span class="rg-stat coin">🪙 <b>${run.coins}</b></span><span class="rg-stat" title="Wins this run">🏆 ${run.wins}</span>
+      <div class="rg-stats"><span class="rg-stat life${run.life > maxLife() ? ' over' : ''}" title="Your life carries over between duels. Normal life is ${maxLife()}. Life you gain can take you past it (shown in gold). ${endless() ? 'In the endless part you keep all of it.' : `You keep up to ${overLimit()} after a duel. Each boss you beat raises that by 5.`}">${lifeVial()}<b>${run.life}</b><small>/${maxLife()}</small><small class="rg-cap">${capText()}</small></span><span class="rg-stat coin">🪙 <b>${run.coins}</b></span><span class="rg-stat" title="Wins this run">🏆 ${run.wins}</span>
       <button class="btn small" data-rg="relics" title="Your relics">🏺 Relics (${rl.length})</button>${extra}<button class="btn small ghost" data-rg="help" title="Show the tip for this screen">❔</button><button class="btn small ghost" data-rg="menu" title="Main menu (your run is saved)">☰</button></div></div>`;
   }
   function wireTop(s, tipId) {
@@ -895,7 +910,7 @@
     const opp = (x, d) => ({ name: x.name, title: o.kind === 'boss' ? 'Boss' : o.kind === 'champion' ? 'Champion' : x.type || o.type || '', avatar: x.icon || o.icon, art: artUrl(x.cmd || x.art || (x === o ? '' : d.commander)), cards: d.cards, commander: d.commander, life: oppLife, mods: oppMods });
     const cfg = {
       format: isCmd() ? 'commander' : 'standard', aiLevel: o.ai, rogue: true, foe: o.kind,
-      me: { name: 'You', cards: deckList(), commander: isCmd() ? run.cmdName : undefined, life: run.life, mods, avatar: ch.icon, art: artUrl(isCmd() ? run.cmdName : ch.art) },
+      me: { name: 'You', cards: deckList(), commander: isCmd() ? run.cmdName : undefined, life: run.life + relicSum('duelLife'), normal: maxLife(), cap: overLimit(), mods, avatar: ch.icon, art: artUrl(isCmd() ? run.cmdName : ch.art) },
       onEnd: res => duelOver(o, res)
     };
     if (o.multi) cfg.opps = o.opps.map(x => opp(x, oppDeck(x))); else cfg.opp = opp(o, oppDeck(o));
@@ -924,17 +939,18 @@
     const gilded = Object.entries(run.deck).reduce((t, [n, k]) => t + BON.coins(n) * k, 0);
     const grew = Object.keys(run.deck).filter(n => BON.grown(n) !== n).sort().reverse(); grew.forEach(n => swapCopies(n, BON.grown(n), run.deck[n])); // growing cards get bigger
     const interest = Math.min(relicSum('interest') >= 0.2 ? 25 : 20, Math.floor(run.coins * relicSum('interest')));
-    const heal = Math.max(0, 3 + relicSum('winHeal') + (o.kind === 'boss' ? 5 : 0));
+    const relHeal = relicSum('winHeal'), heal = Math.max(0, 3 + Math.min(0, relHeal) + (o.kind === 'boss' ? 5 : 0));
     const before = run.life; run.life = Math.max(run.life, Math.min(maxLife(), run.life + heal));
+    if (relHeal > 0) run.life = Math.max(run.life, Math.min(overLimit(), run.life + relHeal));
     const total = Math.max(0, base + speed + lifeB + extra + gilded + interest);
     run.coins += total;
-    run.payout = { lines: [['Victory', base], ['Quick win', speed], ['Life left', lifeB], ['Relics', extra], ['Foil cards', gilded], ['Interest', interest]].filter(x => x[1]), grew: grew.map(n => [BON.base(n), BON.BY[BON.bonusId(BON.grown(n))].tag]), total, healed: run.life - before, cap: o.kind === 'boss' ? overLimit() : 0, xp, rankUp: up };
+    run.payout = { lines: [['Victory', base], ['Quick win', speed], ['Life left', lifeB], ['Relics', extra], ['Foil cards', gilded], ['Interest', interest]].filter(x => x[1]), grew: grew.map(n => [BON.base(n), BON.BY[BON.bonusId(BON.grown(n))].tag]), total, healed: run.life - before, cap: o.kind === 'boss' && !endless() ? overLimit() : 0, xp, rankUp: up };
     const cols = (o.colors || (PRESET_DECKS.find(x => x.id === o.preset) || {}).colors || '*').split('');
     const n = (o.kind === 'boss' ? 5 : 3) + relicSum('slots');
     run.lastCols = cols;
     run.rewards = [];
     for (let i = 0; i < n; i++) run.rewards.push(rewardCard(cols, o.kind === 'boss'));
-    if (o.kind === 'boss' && !run.rewards.some(BON.finish) && Math.random() < 0.5) { const i = Math.max(0, run.rewards.findIndex(n => 'rm'.includes(rarityOf(n)))), n = run.rewards[i]; run.rewards[i] = BON.upgrade(n, 'rm'.includes(rarityOf(n)) && Math.random() < 0.2); } // about every other boss drops a foil
+    if (o.kind === 'boss' && !run.rewards.some(BON.finish) && Math.random() < FOIL_ODDS.bossExtra) { const i = Math.max(0, run.rewards.findIndex(n => 'rm'.includes(rarityOf(n)))), n = run.rewards[i]; run.rewards[i] = BON.upgrade(n, 'rm'.includes(rarityOf(n)) && Math.random() < 0.2); } // the boss's extra roll
     run.rerolls = relicSum('freeReroll');
     run.bonus = o.bonus || null;
     run.wasBoss = o.kind === 'boss';
@@ -949,7 +965,7 @@
     const planes = Math.random() < 0.5 ? runPlanes() : unlockedPlanes();
     let n = drawCard(planes, COLS.includes(key) || key === 'A' ? key : '*', rar, isCmd() ? run.ident : null);
     for (let i = 0; i < 5 && run.rewards && run.rewards.some(x => BON.base(x) === n); i++) n = drawCard(planes, '*', rar, isCmd() ? run.ident : null);
-    return shine(n, boss ? 0.04 : 0.02, boss ? 0.08 : 0.05);
+    const o = boss ? FOIL_ODDS.boss : FOIL_ODDS.duel; return shine(n, o.foil, o.full);
   }
   let fresh = null; // which rewards still have to be dealt: 'all', or the number of the rerolled one
   function rewardScreen(s) {
@@ -1023,7 +1039,7 @@
     // the merchant notices what you are building: now and then a missing piece turns up
     const miss = [...new Set(FUSED.filter(f => !owned.has(f.id) && f.pieces.some(id => owned.has(id))).flatMap(f => f.pieces))].filter(id => !owned.has(id) && RELICS.some(r => r.id === id));
     if (miss.length && !rl.some(id => miss.includes(id)) && Math.random() < 0.45) rl[0] = pick(miss);
-    return { cards: cards.map(n => ({ n: shine(n, 0.025, 0.05), sold: false })), packs: packs.map(k => ({ k, sold: false })), relics: rl.map(id => ({ id, sold: false })), heal: 0 };
+    return { cards: cards.map(n => ({ n: shine(n, FOIL_ODDS.shop.foil, FOIL_ODDS.shop.full), sold: false })), packs: packs.map(k => ({ k, sold: false })), relics: rl.map(id => ({ id, sold: false })), heal: 0 };
   }
   // the merchant talks: a greeting per visit, and a reaction to what you do
   const SAY = {
@@ -1045,7 +1061,7 @@
   function shopScreen(s) {
     if (!run.shop || !saying) say(run.life <= maxLife() / 3 ? 'low' : run.wasBoss ? 'boss' : 'hello');
     if (!run.shop) { run.shop = makeShop(); save(); }
-    const sh = run.shop, healCost = priceOf(20 + 10 * sh.heal), full = run.life >= maxLife(), can = c => run.coins >= c ? '' : ' poor';
+    const sh = run.shop, healCost = priceOf(20 + 10 * sh.heal), full = run.life >= overLimit(), can = c => run.coins >= c ? '' : ' poor';
     const tag = c => `<span class="rg-tag">🪙 ${c}</span>`;
     const wares = JSON.stringify([sh.cards.map(c => c.n), sh.relics.map(r => r.id)]), isNew = arrived !== wares; arrived = wares;
     s.innerHTML = topBar('The Wandering Merchant') + `
@@ -1055,7 +1071,7 @@
           <section class="rg-hang" aria-label="Cards"><div class="rg-rail"></div><div class="rg-cards rg-shopcards"></div></section>
           <section class="rg-counter"><div class="top">
             <div class="grp packs" aria-label="Boosters"><div class="rg-shoppacks"></div></div>
-            <div class="grp flask" aria-label="Healing"><button class="rg-good${full ? ' off' : can(healCost)}" id="heal"><svg viewBox="0 0 60 80" aria-hidden="true"><path d="M24 4h12v7h-3v15c12 4 20 13 20 26 0 14-10 24-23 24S7 66 7 52c0-13 8-22 20-26V11h-3z" fill="rgba(190,225,255,.16)" stroke="#d8c08a" stroke-width="2"/><g class="liq"><path d="M10 48c8-5 14 4 21 0s12-3 19-1c1 16-8 26-20 26S9 63 10 48z" fill="#d8283c"/><path d="M16 56c5-3 9 3 14 0s8-2 12 0" fill="none" stroke="#ff9aa4" stroke-width="2.5" stroke-linecap="round"/></g><rect x="23" y="0" width="14" height="8" rx="2" fill="#8a5a30"/></svg><b>Heal 5 life</b>${full ? '<span class="rg-tag">Full life</span>' : tag(healCost)}</button></div>
+            <div class="grp flask" aria-label="Healing"><button class="rg-good${full ? ' off' : can(healCost)}" id="heal"><svg viewBox="0 0 60 80" aria-hidden="true"><path d="M24 4h12v7h-3v15c12 4 20 13 20 26 0 14-10 24-23 24S7 66 7 52c0-13 8-22 20-26V11h-3z" fill="rgba(190,225,255,.16)" stroke="#d8c08a" stroke-width="2"/><g class="liq"><path d="M10 48c8-5 14 4 21 0s12-3 19-1c1 16-8 26-20 26S9 63 10 48z" fill="#d8283c"/><path d="M16 56c5-3 9 3 14 0s8-2 12 0" fill="none" stroke="#ff9aa4" stroke-width="2.5" stroke-linecap="round"/></g><rect x="23" y="0" width="14" height="8" rx="2" fill="#8a5a30"/></svg><b>Heal 5 life</b><small>${endless() ? 'No limit' : `Up to ${overLimit()}`}</small>${full ? '<span class="rg-tag">Full life</span>' : tag(healCost)}</button></div>
             <div class="grp charms" aria-label="Relics"></div>
           </div><div class="lip"></div></section>
           <div class="rg-leave"><button class="btn${can(priceOf(20))}" id="rr">🎲 <span class="lg">Show me other wares</span><span class="sm">Reroll</span> <span class="rg-price">🪙 ${priceOf(20)}</span></button>${deckBtn()}<button class="btn gold" id="next"><span class="lg">Leave for the next duel</span><span class="sm">Leave</span> ▶</button></div>
@@ -1124,7 +1140,7 @@
     $('#heal', s).onclick = () => {
       if (full) return chat('full');
       const was = run.life;
-      buy(healCost, 'heal', () => { sh.heal++; run.life = Math.max(run.life, Math.min(maxLife(), run.life + 5)); });
+      buy(healCost, 'heal', () => { sh.heal++; run.life = Math.max(run.life, Math.min(overLimit(), run.life + 5)); });
       if (run.life > was) { const l = $('.rg-stat.life', s); FX.bump(l, true); FX.rise(l, '+' + (run.life - was), '#7dffae'); $('#heal', s).classList.add('drink'); }
     };
     $('#rr', s).onclick = () => buy(priceOf(20), 'reroll', () => { const h = sh.heal; run.shop = makeShop(); run.shop.heal = h; });

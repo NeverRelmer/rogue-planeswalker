@@ -806,3 +806,21 @@ body.rgduel[data-screen="battle"] .field.me .card.back::after { display: none; }
 .rg-stat.life .rg-cap { margin-left: 6px; font-size: 11px; opacity: .75; }
 .rg-stat.life.over { color: #ffd77a; text-shadow: 0 0 8px rgba(255,200,90,.45); }
 .rg-capup b { color: #ffd77a; }
+/* the health vial: the shop's flask, red up to normal life and gold for life past it */
+.lifevial { height: 1.5em; width: auto; flex: none; vertical-align: middle; filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
+.rg-stat.life { display: inline-flex; align-items: center; gap: 3px; }
+.rg-stat.life .lifevial { height: 30px; margin: -8px 2px -8px -6px; }
+.rg-stat.life b { font-weight: 800; }
+.rg-stat.life.over b { color: #ffd77a; }
+.rg-stat.life.over { border-color: rgba(255,200,90,.7); box-shadow: 0 0 10px rgba(255,200,90,.35); }
+.lifevial .lv-over { animation: rgOverGlow 2.4s ease-in-out infinite; }
+@keyframes rgOverGlow { 50% { fill: #ffe38a; } }
+.rg-good small + .rg-tag, .flask .rg-good > small { margin-top: 2px; }
+/* duel table: the life badge becomes the vial plus the number */
+.life.vialed { display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+.life.vialed .lifevial { height: 1.25em; }
+.life.vialed.over b, .pod-life.over, .ot-life.over { color: #ffd77a; }
+body.rgduel.tv2[data-screen="battle"] .pbar .life.vialed { min-width: 0; padding: 0 12px 0 6px; border-radius: 12px; background: linear-gradient(180deg, rgba(20,12,8,.9), rgba(8,5,3,.92)); border-color: #d8b068; box-shadow: 0 0 10px rgba(0,0,0,.5); }
+body.rgduel.tv2[data-screen="battle"] .pbar .life.vialed .lifevial { height: 32px; }
+body.rgduel.tv2[data-screen="battle"] .pbar .life.vialed.over { border-color: #ffc83d; box-shadow: 0 0 16px rgba(255,200,60,.55); }
+body.rgduel.tv2[data-screen="battle"] .pbar .life.vialed.low { border-color: #ff5a6a; box-shadow: 0 0 20px rgba(255,60,80,.85); }

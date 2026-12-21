@@ -220,6 +220,8 @@
       });
       this.g = g;
       (cfg.opps || [cfg.opp]).forEach((o, i) => { g.players[i + 1].title = o.title || ''; });
+      // normal life: what each player started with (a run tells us yours). Anyone can heal past it in a duel; the extra shows in gold.
+      g.players.forEach((p, i) => { const c = i ? (cfg.opps || [cfg.opp])[i - 1] : cfg.me; p.normal = (c && c.normal) || p.life; p.cap = i ? 0 : cfg.me.cap; });
       this.multi = g.players.length > 2;
       if (this.multi) { g.endWhenLost = g.players[0]; human.keepsFocus = true; this.setView(g.players[1]); }
       g.players[0].manualMana = settings.manualMana !== false && !cfg.puzzle;
@@ -644,7 +646,7 @@
         q('.v-hand').textContent = p.hand.length; q('.v-lib').textContent = p.library.length; q('.v-gy').textContent = p.graveyard.length; q('.v-ex').textContent = p.exile.length;
         const cd = Object.values(p.cmdDamage); q('.v-cmd').textContent = cd.length ? '⚔ ' + Math.max(...cd) + '/21' : ''; q('.v-cmd').style.display = cd.length ? '' : 'none';
         q('.v-pool').innerHTML = Object.entries(p.pool).filter(([, x]) => x).map(([k, x]) => `<span class="pip ${k}">${x}</span>`).join('');
-        const life = q('.pod-life'); life.textContent = p.lost ? '–' : p.life; life.classList.toggle('low', p.life <= 10);
+        const life = q('.pod-life'); life.textContent = p.lost ? '–' : p.life; life.classList.toggle('low', p.life <= 10); life.classList.toggle('over', !p.lost && p.life > (p.normal || Infinity));
         let tag = '', cls = '';
         if (p.lost) { tag = '💀 Out of the game'; cls = 'out'; }
         else if (cur === p) { if (defs.length) { tag = '⚔ Attacking ' + defs.map(who).join(' + '); cls = defs.some(x => x.id === 0) ? 'atkyou' : 'turn'; } else { tag = '⏳ Their turn'; cls = 'turn'; } }
@@ -687,7 +689,7 @@
         const cre = p.battlefield.filter(c => g.isCreature(c)).length;
         const atkMe = g.combat && cur === p && g.combat.defender && g.combat.defender.id === 0;
         const tag = p.lost ? '<span class="ot-tag out">💀 out</span>' : cur === p ? `<span class="ot-tag turn">${atkMe ? '⚔ attacking you' : '⏳ their turn'}</span>` : g.combat && g.combat.defender === p ? '<span class="ot-tag def">🛡 defending</span>' : '';
-        return `<button class="otab${p === v ? ' on' : ''}${p.lost ? ' lost' : ''}" data-pid="${p.id}" title="Show ${esc(p.name)}’s battlefield"><span class="tav avatar${this.hl && this.hl.players.has(p.id) ? ' targetable' : ''}" data-player="${p.id}">${p.avatar}</span><span class="ot-main"><b>${esc(p.name)}</b><small>${esc(p.title || '')}</small></span><span class="ot-life">${p.lost ? '–' : p.life}</span><span class="ot-meta">✋${p.hand.length} · ⚔${cre}</span>${tag}</button>`;
+        return `<button class="otab${p === v ? ' on' : ''}${p.lost ? ' lost' : ''}" data-pid="${p.id}" title="Show ${esc(p.name)}’s battlefield"><span class="tav avatar${this.hl && this.hl.players.has(p.id) ? ' targetable' : ''}" data-player="${p.id}">${p.avatar}</span><span class="ot-main"><b>${esc(p.name)}</b><small>${esc(p.title || '')}</small></span><span class="ot-life${!p.lost && p.life > (p.normal || Infinity) ? ' over' : ''}">${p.lost ? '–' : p.life}</span><span class="ot-meta">✋${p.hand.length} · ⚔${cre}</span>${tag}</button>`;
       }).join('');
       box.querySelectorAll('.otab').forEach(b => b.onclick = e => {
         const p = g.players[+b.dataset.pid];
@@ -817,8 +819,9 @@
       const q = sel => $(sel, bar) || $(sel, zones);
       const set = (key, sel, val, html) => { if (bar._v[key] === val) return; bar._v[key] = val; const e = q(sel); if (html) e.innerHTML = val; else e.textContent = val; };
       set('name', '.pname', esc(p.name) + (p.monarch ? ' <span class="monarch" title="Monarch">👑</span>' : ''), true);
-      set('life', '.life', String(p.life));
-      $('.life', bar).classList.toggle('low', p.life <= (g.format === 'commander' ? 10 : 5));
+      if (this.cfg.rogue) set('life', '.life', UI.lifeVial(p.life, p.normal, p.cap) + `<b>${p.life}</b>`, true); else set('life', '.life', String(p.life));
+      const lifeN = $('.life', bar); lifeN.classList.toggle('low', p.life <= (g.format === 'commander' ? 10 : 5)); lifeN.classList.toggle('vialed', !!this.cfg.rogue); lifeN.classList.toggle('over', p.life > (p.normal || Infinity));
+      lifeN.title = p.life > p.normal ? `${p.life} life: ${p.life - p.normal} over normal (${p.normal})` : `${p.life} life`;
       set('pool', '.manapool', Object.entries(p.pool).filter(([, v]) => v).map(([k, v]) => `<span class="pip ${k}">${v}</span>`).join(''), true);
       const cd = Object.keys(p.cmdDamage).length ? `⚔ Cmdr dmg: ${Math.max(...Object.values(p.cmdDamage))}/21` : '';
       set('cmd', '.cmddmg', cd); $('.cmddmg', bar).style.display = cd ? '' : 'none';

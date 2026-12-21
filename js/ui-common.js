@@ -209,6 +209,17 @@
     inp.oninput = draw; if (filter) inp.value = filter; draw(); setTimeout(() => inp.focus(), 50);
   }
 
+  // The health vial: the same flask the merchant sells. Red fills up to normal life;
+  // gold rises inside it for life over normal (measured against the most you can keep, or against normal life when there is no limit).
+  let vialN = 0;
+  function lifeVial(life, normal, cap) {
+    const id = 'lv' + (++vialN), n = Math.max(1, normal || 20), top = 30, bot = 76, h = bot - top;
+    const f = Math.max(0, Math.min(1, life / n));
+    const span = cap && isFinite(cap) && cap > n ? cap - n : n;
+    const o = Math.max(0, Math.min(1, (life - n) / span));
+    const body = 'M24 4h12v7h-3v15c12 4 20 13 20 26 0 14-10 24-23 24S7 66 7 52c0-13 8-22 20-26V11h-3z';
+    return `<svg class="lifevial" viewBox="0 0 60 80" aria-hidden="true"><defs><clipPath id="${id}"><path d="${body}"/></clipPath></defs><path d="${body}" fill="rgba(190,225,255,.16)"/><g clip-path="url(#${id})"><rect x="0" y="${(bot - h * f).toFixed(1)}" width="60" height="${(h * f + 4).toFixed(1)}" fill="#d8283c"/>${o > 0 ? `<rect class="lv-over" x="0" y="${(bot - h * o).toFixed(1)}" width="60" height="${(h * o + 4).toFixed(1)}" fill="#ffc83d"/>` : ''}<path d="M14 40c6-3 10 2 16 0" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="3" stroke-linecap="round"/></g><path d="${body}" fill="none" stroke="#d8c08a" stroke-width="3"/><rect x="23" y="0" width="14" height="8" rx="2" fill="#8a5a30"/></svg>`;
+  }
   function openSettings() {
     const box = el('div');
     box.innerHTML = `<h2>⚙ Settings</h2>
@@ -287,5 +298,5 @@
     screens[name](s, arg);
   }
 
-  window.UI = { ensureLibrary, withLibrary, libReady, cardSheet, TOUCH, $, el, esc, store, settings, saveSettings, cardEl, frameEl, manaHTML, previewHTML, ygoType, noYgo, plain, modal, ask, toast, openGlossary, openSettings, screens, go, KW_TIPS, typeLine };
+  window.UI = { ensureLibrary, withLibrary, libReady, cardSheet, TOUCH, $, el, esc, store, settings, saveSettings, cardEl, frameEl, manaHTML, previewHTML, ygoType, noYgo, plain, modal, ask, toast, openGlossary, openSettings, screens, go, KW_TIPS, typeLine, lifeVial };
 })();
