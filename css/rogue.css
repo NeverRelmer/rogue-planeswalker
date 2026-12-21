@@ -824,3 +824,110 @@ body.rgduel.tv2[data-screen="battle"] .pbar .life.vialed { min-width: 0; padding
 body.rgduel.tv2[data-screen="battle"] .pbar .life.vialed .lifevial { height: 32px; }
 body.rgduel.tv2[data-screen="battle"] .pbar .life.vialed.over { border-color: #ffc83d; box-shadow: 0 0 16px rgba(255,200,60,.55); }
 body.rgduel.tv2[data-screen="battle"] .pbar .life.vialed.low { border-color: #ff5a6a; box-shadow: 0 0 20px rgba(255,60,80,.85); }
+
+/* =========================================================
+   MAIN MENU AS AN OPEN SPELLBOOK: menu written on the left page, the picture on the right
+   Everything inside the book scales with the book (cqw), so it looks the same at any size.
+   ========================================================= */
+body[data-screen="rogue"][data-rg="title"] { background: #0d0a07; }
+.rg-ts.rg-bookmode { display: flex; align-items: center; justify-content: center; padding: 0; box-sizing: border-box; overflow: hidden; }
+.rg-bookmode .rg-book { flex: none; }
+.rg-bookmode .rg-ts-bg { inset: -40px; background: radial-gradient(ellipse at 50% 45%, rgba(70,48,24,.55), rgba(10,7,4,.96) 70%), var(--rg-garden) 50% 30% / cover; filter: blur(18px) saturate(.8); }
+.rg-bookmode .rg-ts-bg::after { background: radial-gradient(ellipse at 50% 55%, transparent 30%, rgba(5,3,2,.75)); }
+.rg-book { position: relative; width: min(112vw, calc(100dvh * 1.493 * 1.1)); aspect-ratio: 1045 / 700; container-type: inline-size; animation: rgBookIn .7s ease-out both; }
+@keyframes rgBookIn { from { opacity: 0; transform: translateY(14px) scale(.985); } }
+.rg-book-cover { position: absolute; inset: 0; background: var(--rg-book) center / 100% 100% no-repeat; filter: drop-shadow(0 2.6cqw 3cqw rgba(0,0,0,.75)); pointer-events: none; }
+.rg-pg { position: absolute; top: 9.6%; height: 81%; box-sizing: border-box; }
+.rg-pg-l { left: 9.8%; width: 38%; display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; }
+.rg-pg-l::-webkit-scrollbar { display: none; }
+.rg-pg-r { left: 50.7%; width: 41%; top: 8.7%; height: 83.3%; display: flex; flex-direction: column; }
+/* the picture, painted onto the page inside a thin inked frame */
+.rg-ts-frame { position: relative; flex: 1; min-height: 0; overflow: hidden; border-radius: 0 .6cqw .6cqw 0; -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,.55), #000 7%, #000 96%, rgba(0,0,0,.6)); mask-image: linear-gradient(90deg, rgba(0,0,0,.55), #000 7%, #000 96%, rgba(0,0,0,.6)); }
+.rg-bookmode .rg-ts-man { position: absolute; inset: 0; width: auto; height: auto; z-index: auto; opacity: 1; background: var(--rg-garden) 50% 62% / cover no-repeat; -webkit-mask-image: none; mask-image: none; filter: sepia(.12) saturate(1.05); }
+.rg-ts-frame::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(40,22,8,.7), rgba(40,22,8,.2) 6%, transparent 14%), radial-gradient(ellipse at 55% 45%, transparent 60%, rgba(70,40,12,.4)); mix-blend-mode: multiply; }
+.rg-bookmode .rg-ts-credit { position: absolute; right: 1.2cqw; bottom: .8cqw; z-index: 2; font: italic .9cqw/1.2 Georgia, serif; color: #fff; text-shadow: 0 0 .4cqw #000, 0 1px 2px #000; background: none; padding: 0; }
+/* the left page: logo and menu in ink */
+.rg-bookmode .rg-ts-main { flex: 1 0 auto; width: auto; padding: 1.2cqw 1.6cqw .4cqw 1.2cqw; gap: 1.3cqw; justify-content: flex-start; text-shadow: none; background: none; }
+.rg-bookmode .rg-logo span.l1, .rg-bookmode .rg-logo span.l2 { background: linear-gradient(180deg, #8c4a16 10%, #4a2008 70%, #2a1204); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 .08cqw 0 rgba(255,244,214,.8)); }
+.rg-bookmode .rg-logo .l1 { font-size: 2cqw; }
+.rg-bookmode .rg-logo .l2 { font-size: 3.5cqw; margin-top: .4cqw; }
+.rg-bookmode .rg-logo-line { margin-top: 1cqw; gap: .6cqw; } .rg-bookmode .rg-logo-line .pip { width: 1.5cqw; height: 1.5cqw; }
+.rg-bookmode .rg-logo-line::after { background: linear-gradient(90deg, #7a5228, transparent); }
+.rg-bookmode .rg-menu { gap: .1cqw; max-width: none; }
+.rg-bookmode .rg-mi { gap: 1.2cqw; padding: .5cqw 1cqw .5cqw .5cqw; border-radius: .6cqw; color: #2b1a0b; text-shadow: none; }
+.rg-bookmode .rg-mi b { font-size: 1.7cqw; }
+.rg-bookmode .rg-mi small { font-size: 1.08cqw; color: #6a4c2e; margin-top: .15cqw; }
+.rg-bookmode .rg-mi.main b { font-size: 2.1cqw; color: #7a1c10; }
+.rg-bookmode .rg-mi-gem { width: .95cqw; height: .95cqw; border: .18cqw solid #7a5228; background: #eadbb4; }
+.rg-bookmode .rg-mi:hover, .rg-bookmode .rg-mi:focus-visible { background: linear-gradient(90deg, rgba(122,60,20,.17), transparent); padding-left: 1.2cqw; }
+.rg-bookmode :is(.rg-mi:hover, .rg-mi:focus-visible, .rg-mi.main) .rg-mi-gem { background: #b8401c; border-color: #6b2410; box-shadow: 0 0 .9cqw rgba(200,80,30,.55); }
+.rg-bookmode .rg-mi.hot small { color: #1d5d86; } .rg-bookmode .rg-mi.hot .rg-mi-gem { background: #3a8fc8; border-color: #1d5d86; box-shadow: 0 0 .9cqw rgba(58,143,200,.6); }
+.rg-bookmode .rg-mi.locked { opacity: .5; }
+.rg-bookmode .rg-menu-foot { margin-top: .5cqw; gap: .1cqw .2cqw; }
+.rg-bookmode .rg-ml { font-size: 1.12cqw; padding: .45cqw .7cqw; color: #4a3220; border-radius: .5cqw; }
+.rg-bookmode .rg-ml:hover, .rg-bookmode .rg-ml:focus-visible { background: rgba(122,60,20,.15); color: #7a1c10; }
+.rg-bookmode .rg-ts-rank { padding: .4cqw 1.6cqw .2cqw 1.2cqw; background: none; }
+.rg-bookmode .rg-ts-rank .rg-rank { margin: 0; max-width: none; gap: 1cqw; padding: .6cqw .8cqw; border-radius: .7cqw; background: rgba(110,70,30,.1); border: 1px solid rgba(110,70,30,.35); color: #3a2412; font-size: 1.1cqw; }
+.rg-bookmode .rg-rank-badge { width: 3cqw; height: 3cqw; font-size: 1.4cqw; box-shadow: 0 0 .8cqw rgba(200,140,40,.5); }
+.rg-bookmode .rg-ts-rank .rg-rank .muted { color: #6a4c2e; opacity: 1; }
+.rg-bookmode .rg-xp { height: .6cqw; background: rgba(90,55,20,.25); border-color: rgba(90,55,20,.3); margin-top: .4cqw; }
+.rg-bookmode .musicbtn.off { opacity: .55; }
+
+/* a phone held upright: one page fills the screen. The picture runs across the top and fades into the paper;
+   the menu sits in the lower part of the screen, with large rows that are easy to reach with a thumb */
+@media (max-aspect-ratio: 4/5), (max-width: 560px) {
+  .rg-ts.rg-bookmode { display: block; overflow-y: auto; }
+  .rg-book { width: 100%; aspect-ratio: auto; min-height: 100%; display: flex; flex-direction: column; container-type: normal; animation: none; }
+  .rg-book-cover { position: fixed; inset: 0; background: var(--rg-book) 13.9% 52% / 244.5% 119.8% no-repeat; filter: none; box-shadow: inset 0 0 0 7px #2b241c, inset 0 0 26px 10px rgba(30,20,8,.65); }
+  .rg-pg { position: relative; top: auto; left: auto; width: auto; height: auto; }
+  .rg-pg-r { order: 1; padding: 7px 7px 0; }
+  .rg-pg-l { order: 2; overflow: visible; flex: 1; }
+  .rg-ts-frame { flex: none; height: min(78vw, 36dvh); border-radius: 0; -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent); mask-image: linear-gradient(180deg, #000 62%, transparent); }
+  .rg-ts-frame::after { background: radial-gradient(ellipse at 50% 30%, transparent 55%, rgba(70,40,12,.35)); }
+  .rg-bookmode .rg-ts-credit { right: 14px; bottom: auto; top: 12px; font-size: 10px; }
+  .rg-bookmode .rg-ts-main { padding: 0 18px 4px; gap: 10px; margin-top: -34px; position: relative; justify-content: flex-end; }
+  .rg-bookmode .rg-logo { text-align: center; } .rg-bookmode .rg-logo span.l1, .rg-bookmode .rg-logo span.l2 { margin: 0 auto; }
+  .rg-bookmode .rg-logo .l1 { font-size: 16px; } .rg-bookmode .rg-logo .l2 { font-size: 30px; margin-top: 3px; }
+  .rg-bookmode .rg-logo-line { margin-top: 8px; gap: 6px; justify-content: center; } .rg-bookmode .rg-logo-line::after { display: none; } .rg-bookmode .rg-logo-line .pip { width: 14px; height: 14px; }
+  .rg-bookmode .rg-mi { min-height: 52px; gap: 12px; padding: 6px 12px 6px 10px; border-radius: 10px; box-sizing: border-box; }
+  .rg-bookmode .rg-mi + .rg-mi { border-top: 1px solid rgba(110,70,30,.18); }
+  .rg-bookmode .rg-mi b { font-size: 18px; } .rg-bookmode .rg-mi small { font-size: 12.5px; } .rg-bookmode .rg-mi.main b { font-size: 22px; }
+  .rg-bookmode .rg-mi.main { background: linear-gradient(90deg, rgba(150,60,25,.16), rgba(150,60,25,.04)); }
+  .rg-bookmode .rg-mi-gem { width: 11px; height: 11px; border-width: 2px; }
+  .rg-bookmode .rg-mi:hover, .rg-bookmode .rg-mi:focus-visible { padding-left: 14px; }
+  .rg-bookmode .rg-menu-foot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+  .rg-bookmode .rg-ml { min-height: 44px; font-size: 13px; padding: 6px 4px; border: 1px solid rgba(110,70,30,.3); background: rgba(110,70,30,.07); text-align: center; }
+  .rg-bookmode .rg-ts-rank { padding: 8px 18px max(18px, env(safe-area-inset-bottom)); }
+  .rg-bookmode .rg-ts-rank .rg-rank { font-size: 13px; gap: 10px; padding: 8px 10px; border-radius: 8px; }
+  .rg-bookmode .rg-rank-badge { width: 34px; height: 34px; font-size: 16px; } .rg-bookmode .rg-xp { height: 6px; }
+}
+
+/* shop on a phone held upright: a small merchant banner, tabs for each section, two cards per row, leave buttons always at hand */
+.rg-shoptabs { display: none; }
+@media (max-width: 560px) and (orientation: portrait) {
+  .rg-stall { display: flex; flex-direction: column; gap: 10px; }
+  .rg-shoptabs { display: flex; gap: 4px; position: sticky; top: 0; z-index: 7; margin: 0 -12px; padding: 6px 8px; background: linear-gradient(180deg, #3a2416, #24160c); box-shadow: 0 4px 10px rgba(0,0,0,.5); order: 2; }
+  .rg-shoptabs button { flex: 1; min-width: 0; border: 1px solid rgba(216,176,104,.35); background: rgba(0,0,0,.25); color: #e9dcc0; border-radius: 8px; padding: 9px 2px; font: 700 13px/1.1 Inter, sans-serif; white-space: nowrap; }
+  .rg-shoptabs button small { display: inline-block; min-width: 16px; padding: 0 4px; margin-left: 2px; border-radius: 8px; background: #d8b068; color: #2a1800; font-size: 11px; }
+  .rg-shoptabs button[aria-pressed="true"] { background: linear-gradient(180deg, #f2d48a, #c89a48); color: #2a1800; border-color: #ffe7a8; }
+  .rg-man { order: 1; height: 118px; min-height: 0; margin: -14px -12px 0; overflow: hidden; }
+  .rg-man .rg-say { font-size: 13px; padding: 6px 10px; max-width: 62%; right: 8px; left: auto; bottom: 8px; top: auto; }
+  .rg-wares { order: 3; }
+  .rg-stall:not([data-tab="cards"]) .rg-hang { display: none; }
+  .rg-stall[data-tab="cards"] .rg-counter { display: none; }
+  .rg-stall .rg-counter .grp { display: none; }
+  .rg-stall[data-tab="packs"] .grp.packs, .rg-stall[data-tab="flask"] .grp.flask, .rg-stall[data-tab="charms"] .grp.charms { display: flex; }
+  .rg-counter .top { grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 16px 8px 18px; background: linear-gradient(180deg, #6f472a, #8a5a36); }
+  .rg-counter .top::before { top: 0; }
+  .grp.packs .rg-shoppacks { flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .grp.charms { flex-wrap: wrap; justify-content: center; gap: 14px 10px; }
+  .grp.charms .rg-charm { width: calc(50% - 10px); }
+  .grp.flask .rg-good svg { width: 96px; height: 128px; }
+  .rg-hang .rg-rail { display: none; }
+  .rg-shopcards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 10px; overflow: visible; padding: 4px 0 10px; justify-items: center; }
+  .rg-shopcards .rg-hook { width: 100%; max-width: 168px; }
+}
+/* bonus coins for special plays; a worn-out one shows how much it still pays */
+.rg-payout .rg-tired { margin-left: 6px; padding: 0 5px; border-radius: 6px; font-size: 11px; font-weight: 700; color: #ffb38a; background: rgba(255,120,60,.15); border: 1px solid rgba(255,140,90,.4); cursor: help; }
+/* reward rows: a long label wraps on its own line, the amount stays beside it */
+.rg-payout .row > span { flex: 1 1 auto; min-width: 0; } .rg-payout .row > .spacer { flex: 0 0 8px; } .rg-payout .row > b { flex: none; align-self: center; }

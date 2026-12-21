@@ -9,3 +9,19 @@
   if (!UI.store.get('sa.hintsInit', 0)) { UI.settings.coach = false; UI.saveSettings(); UI.store.set('sa.hintsInit', 1); }
   document.title = 'Rogue Planeswalker';
   UI.go('rogue');
+// look for a newer version when the page opens or comes back into view
+(function () {
+  var BUILD = '2120f7c1', busy = function () { return !!(window.UI && UI.battle && UI.battle.active); };
+  function check() {
+    fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (v) {
+      if (!v || !v.build || v.build === BUILD) return;
+      // reload only once for each new version, so a slow web cache can never cause a reload loop
+      try { if (sessionStorage.getItem('rp.reloadedFor') === v.build) return; } catch (e) { }
+      var go = function () { try { sessionStorage.setItem('rp.reloadedFor', v.build); } catch (e) { } location.reload(); };
+      if (!busy()) { go(); return; }
+      var wait = setInterval(function () { if (!busy()) { clearInterval(wait); go(); } }, 4000);
+    }).catch(function () { });
+  }
+  check(); document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+  setInterval(check, 15 * 60 * 1000);
+})();

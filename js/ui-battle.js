@@ -280,6 +280,7 @@
     async event(type, d) {
       if (!this.active && !this.puzzleDone) return new Promise(() => { });
       const g = this.g; const me = g.players[0];
+      if (this.cfg.rogue) try { this.noteFeat(type, d); } catch (e) { console.error('feats', e); }
       switch (type) {
         case 'coin': this.render(); await this.rollFirst(d.first); break;
         case 'cantUse': if (d.player && d.player.id === 0) toast(`<b>${esc(d.src.name)}</b>: can't use this ability, ${esc(d.why)}`, 6000); break;
@@ -1249,6 +1250,36 @@
     finishAttack() { const me0 = this.g.players[0]; if (this.multi) { me0.attackTarget = this.vo(); me0.attackAssign = new Map([...this.sel].map(c => [c, this.attackTo.get(c) || this.vo()])); } const mainT = this.vo(); this.judge(() => this.review.attack([...this.sel].filter(c => !this.multi || (this.attackTo.get(c) || mainT) === mainT))); this.attackTo.clear(); this.clearSuggest(); const r = this.resolveAttack; this.resolveAttack = null; this.mode = null; const s = [...this.sel]; this.sel.clear(); this.render(); r && r(s); }
     finishBlock() { this.judge(() => this.review.block([...this.blockMap.entries()])); this.clearSuggest(); const r = this.resolveBlock; this.resolveBlock = null; this.mode = null; const b = [...this.blockMap.entries()]; this.blockMap.clear(); this.blockSel = null; this.render(); r && r(b); }
     judge(fn) { if (!this.review) return; try { fn(); } catch (e) { console.error('review', e); } }
+    // Rogue Planeswalker bonus coins: notice special plays while the duel runs (the run pays for them afterwards)
+    noteFeat(type, d) {
+      const g = this.g, me = g.players[0], f = this.fs || (this.fs = { start: me.life, low: me.life, hurt: false, gained: 0, bigCast: false, countered: false, army: 0, turn: 0, hit: 0, bestHit: 0, kills: 0, bestKills: 0 });
+      if (f.turn !== g.turn) { f.turn = g.turn; f.hit = 0; f.kills = 0; }
+      const mine = c => c && c.controller === me;
+      if (type === 'life' && d.player === me) { if (d.delta < 0) f.hurt = true; else f.gained += d.delta; f.low = Math.min(f.low, me.life); }
+      if (type === 'damage' && d.target && d.target.isPlayer && d.target !== me && d.combat && mine(d.source)) { f.hit += d.amount; f.bestHit = Math.max(f.bestHit, f.hit); }
+      if (type === 'destroy' && d.card && !mine(d.card) && d.card.def && (d.card.def.types || []).includes('creature')) { f.kills++; f.bestKills = Math.max(f.bestKills, f.kills); }
+      if (type === 'cast' && d.player === me && d.item && d.item.card && (d.item.card.def.cmc || 0) >= 6) f.bigCast = true;
+      if (type === 'countered' && d.item && d.item.controller && d.item.controller !== me) f.countered = true;
+      if (type === 'step' || type === 'turn') f.army = Math.max(f.army, me.battlefield.filter(c => g.isCreature(c)).length);
+    }
+    // the special plays of a won duel: [id, name, base coins]
+    feats(won) {
+      const f = this.fs, me = this.g.players[0], ops = this.g.players.slice(1); if (!won || !f) return [];
+      const rc = this.review ? this.review.counts : null, graded = rc ? rc.best + rc.good + rc.inacc + rc.mistake + rc.blunder : 0;
+      const out = [];
+      if (!f.hurt) out.push(['flawless', 'Flawless: took no damage', 20]);
+      else if (f.low <= 5) out.push(['comeback', 'Comeback from ' + f.low + ' life', 15]);
+      if (ops.some(o => o.life <= -5)) out.push(['overkill', 'Overkill', 8]);
+      if (f.bestHit >= 10) out.push(['bighit', f.bestHit + ' combat damage in one turn', 8]);
+      if (f.bestKills >= 3) out.push(['wipe', 'Destroyed ' + f.bestKills + ' creatures in one turn', 10]);
+      if (f.army >= 6) out.push(['army', 'An army of ' + f.army + ' creatures', 8]);
+      if (f.gained >= 10) out.push(['surge', 'Gained ' + f.gained + ' life', 8]);
+      if (f.bigCast) out.push(['bigspell', 'Cast a 6+ mana spell', 6]);
+      if (f.countered) out.push(['denied', 'Countered a spell', 6]);
+      if (rc && graded >= 6 && !rc.mistake && !rc.blunder) out.push(['clean', 'Clean duel: no mistakes', 12]);
+      if (rc && rc.best >= 8) out.push(['sharp', rc.best + ' best moves', 10]);
+      return out;
+    }
     async gameOver(winner) {
       this.active = false; this.drawBlockLines(); this.renderPay();
       const won = winner && winner.id === 0;
@@ -1266,7 +1297,7 @@
           if (r !== 'review') break;
           await this.review.show(won);
         }
-        return this.cfg.onEnd({ won, turns: this.g.turn, life: me.life, game: this.g });
+        return this.cfg.onEnd({ won, turns: this.g.turn, life: me.life, game: this.g, feats: this.feats(won) });
       }
       const acc = this.review && this.review.accuracy();
       let res;

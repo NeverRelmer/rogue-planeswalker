@@ -82,7 +82,7 @@
     packs: ['Boosters', 'Each booster has 8 cards: 5 commons, 2 uncommons and 1 rare or mythic (gold glow). Everything you open goes into your collection for this run.'],
     deck: ['Building your deck', 'Click cards in your <b>collection</b> to add them. Basic lands are free: press <b>Auto lands</b> and the game adds the right mix. A good deck is about 40% lands. Aim for cheap creatures (1–3 mana) plus a few big ones. Watch the <b>mana curve</b> bars.'],
     map: ['Choosing a duel', 'Pick your next opponent. The reward line tells you which booster colour the next shop will have. Every third duel is a <b>boss</b> with curses (shown in purple). Beat 3 bosses, then the <b>Champion</b>, to win the run.'],
-    reward: ['Rewards', 'Winning gives coins (more for fast wins and high life) and cards. You keep every card. Don’t like one? Reroll it for coins.'],
+    reward: ['Rewards', 'Winning gives coins (more for fast wins and high life) and cards. Special plays, like taking no damage or a clean duel with no mistakes, give bonus coins (✨). Doing the same one every duel makes it pay less, so mix it up. You keep every card. Don’t like one? Reroll it for coins.'],
     shop: ['The merchant', 'Spend coins on cards, boosters, <b>relics</b> (permanent bonuses for this run) and healing. Some relics are pieces of a bigger one: the diamonds under them show how many pieces you have. Own them all and they fuse.'],
     shadow: ['Shadow relics', 'Bosses drop shadow relics: strong, but each one has a drawback. Read both lines before you choose, or skip it.'],
     rank: ['Planeswalker rank', 'Every win gives XP. Each new rank lets you <b>unlock a plane</b>: new boosters full of cards from those sets, and often a new hero to play. Simple planes come first; the more involved ones (Middle-earth, Final Fantasy, Marvel, Reality Fracture…) open up as your rank grows.'],
@@ -375,10 +375,11 @@
   const go = () => UI.go('rogue');
   // title menu and its pages; view = null means "in the run"
   let view = 'title';
-  const IMG = Object.assign({ merchant: 'img/merchant.webp', workshop: 'img/workshop.webp', garden: 'img/garden.webp' }, window.ROGUE_IMG || {});
+  const IMG = Object.assign({ merchant: 'img/merchant.webp', workshop: 'img/workshop.webp', garden: 'img/garden.webp', book: 'img/spellbook.webp' }, window.ROGUE_IMG || {});
   document.documentElement.style.setProperty('--rg-merchant', `url("${new URL(IMG.merchant, location.href).href}")`);
   document.documentElement.style.setProperty('--rg-workshop', `url("${new URL(IMG.workshop, location.href).href}")`);
   document.documentElement.style.setProperty('--rg-garden', `url("${new URL(IMG.garden, location.href).href}")`);
+  document.documentElement.style.setProperty('--rg-book', `url("${new URL(IMG.book, location.href).href}")`);
   const show = v => { view = v; go(); };
   // ---------------- appearance ----------------
   const LOOK = window.RogueLook, LIVE = window.RogueLiving;
@@ -423,8 +424,10 @@
     const p = profile(), r = rankOf(p.xp), cmdOpen = r >= 2, total = window.ROGUE_POOL.planes.length;
     const item = (id, name, sub, cls = '') => `<button class="rg-mi ${cls}" data-v="${id}"><span class="rg-mi-gem"></span><span><b>${name}</b><small>${sub}</small></span></button>`;
     const cont = run ? `${esc(charOf().name)} · ${isChampion() ? 'Champion' : `Act ${act() + 1}, duel ${run.stage % 3 + 1}`} · ❤️ ${run.life} · ${PHASES[run.phase] || ''}` : '';
-    s.innerHTML = `<div class="rg-ts"><div class="rg-ts-bg"></div><div class="rg-ts-man" aria-hidden="true"></div><small class="rg-ts-credit">Art: Flavio Greco Paglia © Wizards of the Coast</small><div class="rg-motes" aria-hidden="true">${Array.from({ length: 20 }, (_, i) => `<i class="${COLS[i % 5]}" style="left:${(i * 37 + 11) % 100}%;animation-delay:-${(i * 1.7) % 14}s;animation-duration:${11 + i * 3 % 9}s"></i>`).join('')}</div>
-      <div class="rg-ts-main"><div class="rg-logo"><span class="l1">Rogue</span><span class="l2">Planeswalker</span><div class="rg-logo-line">${pips('WUBRG')}</div></div>
+    s.innerHTML = `<div class="rg-ts rg-bookmode"><div class="rg-ts-bg"></div><div class="rg-motes" aria-hidden="true">${Array.from({ length: 20 }, (_, i) => `<i class="${COLS[i % 5]}" style="left:${(i * 37 + 11) % 100}%;animation-delay:-${(i * 1.7) % 14}s;animation-duration:${11 + i * 3 % 9}s"></i>`).join('')}</div>
+      <div class="rg-book"><div class="rg-book-cover" aria-hidden="true"></div>
+      <div class="rg-pg rg-pg-r"><div class="rg-ts-frame"><div class="rg-ts-man" aria-hidden="true"></div></div><small class="rg-ts-credit">Art: Flavio Greco Paglia © Wizards of the Coast</small></div>
+      <div class="rg-pg rg-pg-l"><div class="rg-ts-main"><div class="rg-logo"><span class="l1">Rogue</span><span class="l2">Planeswalker</span><div class="rg-logo-line">${pips('WUBRG')}</div></div>
       <nav class="rg-menu">
         ${run ? item('continue', 'Continue', cont, 'main') : ''}
         ${!p.exp && !p.basicsSeen && !p.runs ? item('newbie', 'New to Magic?', 'Learn the basics in about 2 minutes', 'hot') : ''}
@@ -436,7 +439,7 @@
         ${item('records', 'Records', `${p.wins} duel wins · ${p.champs} Champion wins`)}
         <div class="rg-menu-foot">${p.exp || p.basicsSeen || p.runs ? '<button class="rg-ml" data-v="newbie">New to Magic</button>' : ''}<button class="rg-ml" data-v="friend">Open a friend's run</button><button class="rg-ml" data-v="gloss">Glossary</button><button class="rg-ml" data-v="credits">Credits</button><button class="rg-ml" data-v="settings">Settings</button><button class="rg-ml musicbtn" data-v="music">🎵 Music</button>${UI.standalone ? '' : '<button class="rg-ml" data-v="home">Academy</button>'}</div>
       </nav></div>
-      <div class="rg-ts-rank">${rankBar(p)}</div></div>`;
+      <div class="rg-ts-rank">${rankBar(p)}</div></div></div></div>`;
     LIVE.add($('.rg-ts-man', s), 'garden', IMG.garden, { css: true });
     const acts = {
       continue: () => FX.portal(() => show(null)), music: () => MUSIC.toggle(), newbie: () => newToMagic(go), friend: openShared, credits: creditsScreen, gloss: () => UI.openGlossary(), settings: () => UI.openSettings(), home: () => UI.go('home'),
@@ -859,6 +862,8 @@
   const niceName = o => { const n = o.n.replace(/ - (Enhanced|Advanced) Deck$/, ''); const yr = (o.date || '').slice(0, 4); return /deck|^(white|blue|black|red|green)(-\w+)?$/i.test(n) ? `${CNAME[o.colors.length > 1 ? 'M' : o.colors] || ''} ${o.type.replace(/ Deck$| Kit$/, '')} (${o.set} ${yr})`.trim() : n; };
   function mapScreen(s) {
     if (!run.choices) { run.choices = opponentsFor(); save(); }
+    // the page was closed or refreshed in the middle of a duel: pick it up again against the same opponent
+    if (run.current && !starting) { const o = run.current; setTimeout(async () => { if (view == null && run && run.current === o && run.phase === 'map' && !starting) { await ask('Duel interrupted', `Your duel against <b>${esc(o.name)}</b> was cut short. It starts again from the beginning, with the life you had.`, [{ label: 'Start the duel', value: 1, cls: 'gold' }]); if (run && run.current === o && !starting) startDuel(o); } }, 300); }
     met(run.choices.flatMap(o => o.curses || []));
     const acts = [0, 1, 2].map(a => `<div class="rg-act${a === act() && !isChampion() ? ' now' : ''}"><small>Act ${a + 1}</small><div>${[0, 1, 2].map(k => { const i = a * 3 + k; return `<div class="rg-node ${i < run.stage ? 'done' : i === run.stage ? 'now' : ''} ${k === 2 ? 'boss' : ''}" title="${k === 2 ? 'Boss' : 'Duel'}">${i < run.stage ? '✔' : k === 2 ? '👑' : '⚔'}</div>`; }).join('')}</div></div>`);
     acts.push(`<div class="rg-act champ${isChampion() ? ' now' : ''}"><small>Champion</small><div><div class="rg-node champ ${isChampion() ? 'now' : ''}">🏆</div></div></div>`);
@@ -942,9 +947,18 @@
     const relHeal = relicSum('winHeal'), heal = Math.max(0, 3 + Math.min(0, relHeal) + (o.kind === 'boss' ? 5 : 0));
     const before = run.life; run.life = Math.max(run.life, Math.min(maxLife(), run.life + heal));
     if (relHeal > 0) run.life = Math.max(run.life, Math.min(overLimit(), run.life + relHeal));
-    const total = Math.max(0, base + speed + lifeB + extra + gilded + interest);
+    // bonus coins for special plays. Doing the same thing duel after duel wears it out; skip it for a few duels and it is worth full again.
+    const heat = run.featHeat || (run.featHeat = {}), got = new Set((res.feats || []).map(f => f[0]));
+    const featLines = (res.feats || []).map(([id, name, coins]) => {
+      const h = heat[id] || 0, mult = [1, .75, .5, .35, .25][Math.min(4, Math.floor(h))], pay = Math.max(1, Math.round(coins * mult));
+      heat[id] = h + 1;
+      return [`✨ ${esc(name)}${mult < 1 ? ` <span class="rg-tired" title="You did this a lot lately, so it pays less. Skip it for a few duels and it is worth full again.">↓ ${Math.round(mult * 100)}%</span>` : ''}`, pay];
+    });
+    Object.keys(heat).forEach(id => { if (!got.has(id)) { heat[id] = Math.max(0, heat[id] - 1.5); if (!heat[id]) delete heat[id]; } });
+    const feats = featLines.reduce((t, l) => t + l[1], 0);
+    const total = Math.max(0, base + speed + lifeB + extra + gilded + interest + feats);
     run.coins += total;
-    run.payout = { lines: [['Victory', base], ['Quick win', speed], ['Life left', lifeB], ['Relics', extra], ['Foil cards', gilded], ['Interest', interest]].filter(x => x[1]), grew: grew.map(n => [BON.base(n), BON.BY[BON.bonusId(BON.grown(n))].tag]), total, healed: run.life - before, cap: o.kind === 'boss' && !endless() ? overLimit() : 0, xp, rankUp: up };
+    run.payout = { lines: [['Victory', base], ['Quick win', speed], ['Life left', lifeB], ['Relics', extra], ['Foil cards', gilded], ['Interest', interest]].filter(x => x[1]).concat(featLines), grew: grew.map(n => [BON.base(n), BON.BY[BON.bonusId(BON.grown(n))].tag]), total, healed: run.life - before, cap: o.kind === 'boss' && !endless() ? overLimit() : 0, xp, rankUp: up };
     const cols = (o.colors || (PRESET_DECKS.find(x => x.id === o.preset) || {}).colors || '*').split('');
     const n = (o.kind === 'boss' ? 5 : 3) + relicSum('slots');
     run.lastCols = cols;
@@ -1058,14 +1072,16 @@
   let saying = null, spoke = null;
   const say = k => { const l = SAY[k].filter(x => x !== saying); saying = pick(l.length ? l : SAY[k]); };
   let arrived = null; // the wares already on show; new ones drop in
+  let shopTab = 'cards'; // on a phone held upright the shop shows one section at a time
   function shopScreen(s) {
     if (!run.shop || !saying) say(run.life <= maxLife() / 3 ? 'low' : run.wasBoss ? 'boss' : 'hello');
-    if (!run.shop) { run.shop = makeShop(); save(); }
+    if (!run.shop) { run.shop = makeShop(); save(); shopTab = 'cards'; }
     const sh = run.shop, healCost = priceOf(20 + 10 * sh.heal), full = run.life >= overLimit(), can = c => run.coins >= c ? '' : ' poor';
     const tag = c => `<span class="rg-tag">🪙 ${c}</span>`;
     const wares = JSON.stringify([sh.cards.map(c => c.n), sh.relics.map(r => r.id)]), isNew = arrived !== wares; arrived = wares;
     s.innerHTML = topBar('The Wandering Merchant') + `
-      <div class="rg-stall${isNew ? ' arrive' : ''}">
+      <div class="rg-stall${isNew ? ' arrive' : ''}" data-tab="${shopTab}">
+        <nav class="rg-shoptabs" aria-label="Shop sections">${[['cards', '🃏', 'Cards', sh.cards.filter(c => !c.sold).length], ['packs', '📦', 'Packs', sh.packs.filter(k => !k.sold).length], ['flask', '🧪', 'Potion', ''], ['charms', '🏺', 'Relics', sh.relics.filter(r => !r.sold).length]].map(([t, i, n, c]) => `<button data-tab="${t}" aria-pressed="${t === shopTab}">${i} ${n}${c !== '' ? ` <small>${c}</small>` : ''}</button>`).join('')}</nav>
         <div class="rg-man"><button id="keeper" aria-label="Talk to the merchant"><span class="fig"><i class="lamp"></i><i class="gem"></i><i class="vial a"></i><i class="vial b"></i></span></button><div class="rg-say" aria-live="polite"></div></div>
         <div class="rg-wares">
           <section class="rg-hang" aria-label="Cards"><div class="rg-rail"></div><div class="rg-cards rg-shopcards"></div></section>
@@ -1137,6 +1153,7 @@
     });
     if (!rb.children.length) rb.innerHTML = '<span class="gone">No relics left</span>';
     $('#keeper', s).onclick = () => chat('poke');
+    s.querySelectorAll('.rg-shoptabs button').forEach(b => b.onclick = () => { shopTab = b.dataset.tab; $('.rg-stall', s).dataset.tab = shopTab; s.querySelectorAll('.rg-shoptabs button').forEach(x => x.setAttribute('aria-pressed', x === b)); s.scrollTop = 0; });
     $('#heal', s).onclick = () => {
       if (full) return chat('full');
       const was = run.life;

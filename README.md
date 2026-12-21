@@ -26,6 +26,19 @@ This is purely for fun and not for profit. It's free and it always will be. No a
 
 If something is broken, a card doesn't do what it says, or something just bugs you, let me know. All complaints are welcome. You can [tell me here](https://github.com/NeverRelmer/rogue-planeswalker/issues).
 
+## What's new
+
+- **The main menu is an open spell book now.** The menu is on the left page and the picture fills the right page. On a phone it turns into one page, with big buttons near the bottom so you can use it with one thumb.
+- **The shop is way easier on a phone.** There are tabs at the top for Cards, Packs, Potion and Relics, so you aren't scrolling forever. The cards show two to a row, and Reroll, Edit deck and Leave stay at the bottom.
+- **Bonus coins for good plays,** like Rogue Duelist does. Things like taking no damage, coming back from low life, a clean duel with no mistakes, or wiping out their board give you extra coins (✨). If you do the same one every duel it starts paying less, but skip it for a duel or two and it's worth full again. The "no mistakes" one uses the same move grading as the Battle Review.
+- **Overheal.** You can heal past your normal life during a duel, and the extra shows in gold. After a duel you keep up to 5 over your normal life, plus 5 more for each boss you beat (25, then 30, then 35). In the endless part there's no limit. The enemies can overheal too.
+- **Health looks like the shop's potion bottle,** so it's easy to tell what it is.
+- **Life relics were redone** for the new rules, and there are two new ones: Chalice of Life and Phial of Galadriel.
+- **Foils have their own odds in each place.** They're more likely after a boss than after a normal duel, but not every time.
+- **Tapped lands stack** and the lands row keeps the same size.
+- **Refreshing is safe.** The game updates itself to the newest version when you open or refresh it (never in the middle of a duel). Your run and progress also keep a backup copy. If you close the page in the middle of a duel, the duel starts over against the same opponent with the life you had.
+- **A Credits screen** in the menu.
+
 ## Playing it
 
 - **Online:** open the [play link](https://neverrelmer.github.io/rogue-planeswalker/) and press **New Run**. Your progress saves in your own browser.

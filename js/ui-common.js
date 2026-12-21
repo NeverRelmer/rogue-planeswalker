@@ -4,9 +4,21 @@
   const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
+  const BACKUP = /^rogue\.(run|profile)$/;
+  let warned = false; // the browser refused to save (storage full or blocked): say so once
+  function saveFailed() { if (warned) return; warned = true; setTimeout(() => { try { UI.toast('⚠ Your browser would not save progress (storage is full or blocked). Free some space or leave private browsing.', 9000); } catch (e) { } }, 0); }
   const store = {
-    get(k, d) { try { const v = localStorage.getItem('mtgda.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-    set(k, v) { try { localStorage.setItem('mtgda.' + k, JSON.stringify(v)); } catch (e) { } }
+    // a run and a profile also keep a backup copy, read back if the main copy is ever damaged
+    get(k, d) {
+      try { const v = localStorage.getItem('mtgda.' + k); if (v != null) return JSON.parse(v); } catch (e) { }
+      if (BACKUP.test(k)) try { const b = localStorage.getItem('mtgda.bak.' + k); if (b != null) return JSON.parse(b); } catch (e) { }
+      return d;
+    },
+    set(k, v) {
+      const s = JSON.stringify(v);
+      try { localStorage.setItem('mtgda.' + k, s); } catch (e) { saveFailed(); return; }
+      if (BACKUP.test(k)) try { localStorage.setItem('mtgda.bak.' + k, s); } catch (e) { }
+    }
   };
   const settings = Object.assign({ speed: 1, coach: true, advice: false, images: true, fullControl: false, manualMana: true }, store.get('settings', {}));
   function saveSettings() { store.set('settings', settings); document.documentElement.style.setProperty('--speed', settings.speed); document.body.classList.toggle('tv2', settings.table !== 'classic'); }
