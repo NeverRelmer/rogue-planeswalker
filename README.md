@@ -28,6 +28,15 @@ If something is broken, a card doesn't do what it says, or something just bugs y
 
 ## What's new
 
+- **Sync your runs.** Open Sync on the main menu and sign in with a name and a password (no email needed). Your runs then follow you to any phone or computer that uses the play link. If two devices both changed, it asks which save to keep, and it never swaps saves in the middle of a duel.
+- **Your save is safe as a Guest.** If you were already playing, everything you had is still there. You play as a Guest on that device until you sign in, and then your Guest save comes with you.
+- **Move a save with a code.** No account? Get a short code on one device and type it on the other. It works once, for an hour.
+- **Save text.** Copy your whole save as text and paste it somewhere else. This works in every copy of the game, even with no internet.
+- **Every update in one list.** What's new in the game keeps all the past updates now. Tap one to open it.
+
+<details>
+<summary>Older updates (1.0.2)</summary>
+
 - **The main menu is an open spell book now.** The menu is on the left page and the picture fills the right page. On a phone it turns into one page, with big buttons near the bottom so you can use it with one thumb.
 - **The shop is way easier on a phone.** There are tabs at the top for Cards, Packs, Potion and Relics, so you aren't scrolling forever. The cards show two to a row, and Reroll, Edit deck and Leave stay at the bottom.
 - **Bonus coins for good plays,** like Rogue Duelist does. Things like taking no damage, coming back from low life, a clean duel with no mistakes, or wiping out their board give you extra coins (✨). If you do the same one every duel it starts paying less, but skip it for a duel or two and it's worth full again. The "no mistakes" one uses the same move grading as the Battle Review.
@@ -39,9 +48,11 @@ If something is broken, a card doesn't do what it says, or something just bugs y
 - **Refreshing is safe.** The game updates itself to the newest version when you open or refresh it (never in the middle of a duel). Your run and progress also keep a backup copy. If you close the page in the middle of a duel, the duel starts over against the same opponent with the life you had.
 - **A Credits screen** in the menu.
 
+</details>
+
 ## Playing it
 
-- **Online:** open the [play link](https://neverrelmer.github.io/rogue-planeswalker/) and press **New Run**. Your progress saves in your own browser.
+- **Online:** open the [play link](https://neverrelmer.github.io/rogue-planeswalker/) and press **New Run**. Your progress saves in your own browser, and you can sign in to keep it the same on all your devices.
 - **Offline copy:** grab the zip from the [latest release](https://github.com/NeverRelmer/rogue-planeswalker/releases/latest), unzip it and open the file inside.
 - **On a phone:** use **Add to Home Screen** in your browser menu and it will sit on your phone like an app.
 

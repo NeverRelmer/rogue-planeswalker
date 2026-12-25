@@ -437,20 +437,28 @@
         ${item('codex', 'Relic Gallery', `${found().length} of ${ALL_RELICS().length} found`)}
         ${item('look', 'Appearance', LOOK.fresh().length ? `${LOOK.fresh().length} new look${LOOK.fresh().length > 1 ? 's' : ''} to try on!` : 'Card backs and colours', LOOK.fresh().length ? 'hot' : '')}
         ${item('records', 'Records', `${p.wins} duel wins · ${p.champs} Champion wins`)}
-        <div class="rg-menu-foot">${p.exp || p.basicsSeen || p.runs ? '<button class="rg-ml" data-v="newbie">New to Magic</button>' : ''}<button class="rg-ml" data-v="friend">Open a friend's run</button><button class="rg-ml" data-v="gloss">Glossary</button><button class="rg-ml" data-v="news">What's new</button><button class="rg-ml" data-v="credits">Credits</button><button class="rg-ml" data-v="settings">Settings</button><button class="rg-ml musicbtn" data-v="music">🎵 Music</button>${UI.standalone ? '' : '<button class="rg-ml" data-v="home">Academy</button>'}</div>
+        <div class="rg-menu-foot"><button class="rg-ml rg-sync-b${SYNC.signedIn() ? ' on' : ''}" data-v="sync" title="Keep your runs the same on all your devices">${!SYNC.online ? '📋 Move save' : SYNC.signedIn() ? '☁ ' + esc(SYNC.name()) : '👤 Guest · Sync'}</button>${p.exp || p.basicsSeen || p.runs ? '<button class="rg-ml" data-v="newbie">New to Magic</button>' : ''}<button class="rg-ml" data-v="friend">Open a friend's run</button><button class="rg-ml" data-v="gloss">Glossary</button><button class="rg-ml" data-v="news">What's new</button><button class="rg-ml" data-v="credits">Credits</button><button class="rg-ml" data-v="settings">Settings</button><button class="rg-ml musicbtn" data-v="music">🎵 Music</button>${UI.standalone ? '' : '<button class="rg-ml" data-v="home">Academy</button>'}</div>
       </nav></div>
       <div class="rg-ts-rank">${rankBar(p)}</div></div></div></div>`;
     LIVE.add($('.rg-ts-man', s), 'garden', IMG.garden, { css: true });
     newsCheck();
     const acts = {
-      continue: () => FX.portal(() => show(null)), music: () => MUSIC.toggle(), newbie: () => newToMagic(go), friend: openShared, credits: creditsScreen, news: () => whatsNew(), gloss: () => UI.openGlossary(), settings: () => UI.openSettings(), home: () => UI.go('home'),
+      continue: () => FX.portal(() => show(null)), music: () => MUSIC.toggle(), newbie: () => newToMagic(go), friend: openShared, credits: creditsScreen, news: () => whatsNew(), sync: () => SYNC.open(), gloss: () => UI.openGlossary(), settings: () => UI.openSettings(), home: () => UI.go('home'),
       cmd: () => cmdOpen ? newGame('cmd') : toast('The Commander Gauntlet opens at rank 2. Keep winning!'), classic: () => newGame('classic')
     };
     s.querySelectorAll('[data-v]').forEach(b => b.onclick = () => (acts[b.dataset.v] || (() => show(b.dataset.v)))());
   }
   // who made this possible, said the way the maker would say it
   // "What's new": players who already played see it once after an update; anyone can open it again from the menu
-  const NEWS = { id: '1.0.2', items: [
+  // every update, newest first. Bump the top id and players who already played see the pop-up once.
+  // An item marked 'net' only shows where the game can go online (not in the Claude phone copy).
+  const NEWS_LOG = [{ id: '1.0.3', date: 'December 2026', items: [
+    ['☁', 'Sync your runs', 'Sign in with a name and a password (no email needed) and your runs follow you to any phone or computer that uses the play link. Open Sync on the main menu.', 'net'],
+    ['👤', 'Your save is safe as a Guest', 'Everything you had is still here. Until you sign in you play as a Guest on this device, and when you do sign in your Guest save goes with you.', 'net'],
+    ['🔑', 'Move a save with a code', 'No account? Get a short code on one device and type it on the other.', 'net'],
+    ['📋', 'Save text', 'Copy your whole save as text and paste it somewhere else. It works in every copy of the game, even with no internet.'],
+    ['📜', 'Every update in one list', 'What\'s new now keeps all the past updates too. Tap one to open it.']
+  ] }, { id: '1.0.2', date: 'December 2026', items: [
     ['📖', 'A new main menu', 'The main menu is an open spell book now. On a phone it turns into one page, with big buttons near the bottom so you can use it with one thumb.'],
     ['🛒', 'An easier shop on phones', 'Tabs at the top for Cards, Packs, Potion and Relics, two cards to a row, and Reroll, Edit deck and Leave always at the bottom.'],
     ['✨', 'Bonus coins for good plays', 'Taking no damage, a comeback, a clean duel with no mistakes, wiping their board and more give extra coins. Doing the same one every duel pays less, so mix it up. Skip it for a duel or two and it is worth full again.'],
@@ -461,14 +469,31 @@
     ['🏔', 'Tidier lands', 'Tapped lands stack too, and the lands row keeps the same size.'],
     ['💾', 'Safer saves', 'The game updates itself when you open or refresh it (never mid-duel). Your save keeps a backup copy, and if the page closes in the middle of a duel, that duel starts again.'],
     ['🙏', 'Credits', 'There is a Credits page in the menu now.']
-  ] };
+  ] }, { id: '1.0.1', date: 'December 2026', items: [
+    ['🎞', 'Calmer pictures', 'The moving pictures on the main menu, at the merchant and on full-art cards are calmer now, and the art doesn\'t stretch anymore.'],
+    ['👁', 'The eye stays put', 'The eye on the main menu doesn\'t follow your mouse anymore.']
+  ] }, { id: '1.0.0', date: 'December 2026', items: [
+    ['🧭', 'Rogue Planeswalker is out!', 'Pick a hero, open booster packs, build a deck from what you pull, and fight through duels and bosses to beat the Champion.'],
+    ['🎡', 'The card wheel', 'Win cards on the card wheel, with foils and full-art cards to find.'],
+    ['🏺', 'Relics', 'Collect relics and fuse them into stronger ones.'],
+    ['🌍', 'Unlocks', 'Unlock new planes, colours and card backs.'],
+    ['👑', 'Commander', 'A Commander version is included.'],
+    ['🌱', 'New to Magic?', 'There is a 2 minute intro, and helpers you can turn on or off at any time.']
+  ] }];
+  const NEWS = NEWS_LOG[0];
+  const SYNC = window.RogueSync || { online: false, open() { }, signedIn: () => false, name: () => '' };
   function whatsNew(auto) {
+    const items = v => v.items.filter(x => x[3] !== 'net' || SYNC.online);
+    const list = v => `<ul class="rg-news-list">${items(v).map(([i, t, d]) => `<li><span class="ic">${i}</span><span><b>${esc(t)}</b><small>${esc(d)}</small></span></li>`).join('')}</ul>`;
+    const guest = auto && SYNC.online && !SYNC.signedIn();
     const box = el('div', 'rg-credits rg-news', `<h2>${auto ? 'Thanks for playing!' : "What's new"}</h2>
-      <p>${auto ? 'The game just got an update. Here is what changed, just so you know:' : 'The latest changes to the game:'}</p>
-      <ul class="rg-news-list">${NEWS.items.map(([i, t, d]) => `<li><span class="ic">${i}</span><span><b>${esc(t)}</b><small>${esc(d)}</small></span></li>`).join('')}</ul>
+      <p>${auto ? 'The game just got an update. Here is what changed, just so you know:' : 'Every update to the game. Tap one to open it.'}</p>
+      ${NEWS_LOG.map((v, i) => `<details class="rg-news-v"${i ? '' : ' open'}><summary><b>Version ${esc(v.id)}</b>${i ? '' : ' <span class="rg-news-tag">Latest</span>'}<small>${esc(v.date)}</small></summary>${list(v)}</details>`).join('')}
       <p class="muted">Found a problem? All complaints are welcome on the <a href="https://github.com/NeverRelmer/rogue-planeswalker/issues" target="_blank" rel="noopener">GitHub page</a>.</p>
-      <div class="row"><button class="btn gold">Let's play!</button></div>`);
-    const md = modal(box, { width: 'min(560px,96vw)' }); $('.btn', box).onclick = md.close;
+      <div class="row">${guest ? '<button class="btn" data-a="sync">☁ Set up sync</button>' : ''}<button class="btn gold" data-a="ok">Let's play!</button></div>`);
+    const md = modal(box, { width: 'min(560px,96vw)' });
+    $('[data-a="ok"]', box).onclick = md.close;
+    const sy = $('[data-a="sync"]', box); if (sy) sy.onclick = () => { md.close(); SYNC.open(); };
   }
   function newsCheck() {
     if (store.get('rogue.news', null) === NEWS.id) return;
