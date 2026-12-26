@@ -28,11 +28,22 @@ If something is broken, a card doesn't do what it says, or something just bugs y
 
 ## What's new
 
+- **Pick cards from a pop-up.** Choosing a target, attacking and blocking now open a list of the cards you can pick. Press See the table to click them on the table instead, or turn the list off in Settings.
+- **See anyone's table up close.** Click or tap a table to open it big, with every card easy to read. It's made for Commander games on a phone, and it works on your own table too.
+- **Fixed creatures you couldn't click.** With a few lands out, some creatures would not let you click them. Your lands stay in a neat stack now too.
+- **Cards keep their size.** They no longer shrink for a moment when you play something.
+- **Easier to focus.** The table fades and blurs a little behind these pop-ups.
+
+<details>
+<summary>Older updates (1.0.3)</summary>
+
 - **Sync your runs.** Open Sync on the main menu and sign in with a name and a password (no email needed). Your runs then follow you to any phone or computer that uses the play link. If two devices both changed, it asks which save to keep, and it never swaps saves in the middle of a duel.
 - **Your save is safe as a Guest.** If you were already playing, everything you had is still there. You play as a Guest on that device until you sign in, and then your Guest save comes with you.
 - **Move a save with a code.** No account? Get a short code on one device and type it on the other. It works once, for an hour.
 - **Save text.** Copy your whole save as text and paste it somewhere else. This works in every copy of the game, even with no internet.
 - **Every update in one list.** What's new in the game keeps all the past updates now. Tap one to open it.
+
+</details>
 
 <details>
 <summary>Older updates (1.0.2)</summary>

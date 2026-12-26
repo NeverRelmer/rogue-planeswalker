@@ -948,3 +948,42 @@ body .field.mat .lane.lands > .landpile.tapped > .card, body .field.mat .lane.la
 body .field.mat .lane.lands > .card, body .field.mat .lane.lands > .attach-stack { margin-bottom: 26px; }
 body .field.mat .lane.lands > .landpile { padding-bottom: max(0px, calc(26px - (var(--n, 2) - 1) * var(--step))); }
 body .field.mat .lane.lands > .landghost { visibility: hidden; pointer-events: none; background: none; border: 0; box-shadow: none; }
+
+/* pick targets, attackers and blockers from a pop-up (same panel as paying for a spell) */
+.pickbox .payhead { display: flex; align-items: center; gap: 12px; } .pickbox .pickq { flex: 1; font-size: 16px; font-weight: 600; line-height: 1.35; } .pickbox .payhead .btn { flex: none; white-space: nowrap; }
+.pickbox .paylist { align-content: flex-start; } .pickbox .payland .card { transform: none; margin: 0; }
+.pickbox { width: min(980px, calc(100vw - 20px)); } .pickbox .paylist { gap: 10px 26px; scrollbar-width: thin; scrollbar-color: rgba(255,217,120,.5) transparent; }
+.pickgrp { flex: 0 1 auto; min-width: 0; text-align: center; } .pickgrp > b { display: block; margin-bottom: 8px; font-size: 14px; color: #ffd978; } .pickrow { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+@media (min-width: 761px) and (min-height: 700px) { .pickbox .payland, .pickbox .payland .pl { width: 104px; } .pickbox .payland .card { --card-w: 104px; --card-h: 145px; } }
+.pickto { flex: 0 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pickbox .payland.on .card { filter: brightness(.7); box-shadow: 0 0 0 3px #ffd978; } .pickbox .payland.dim { opacity: .4; }
+.pickbox .payland .pt2 { display: block; font-size: 12px; line-height: 1.25; color: #ffd978; overflow-wrap: anywhere; }
+.pickface { margin: 0 auto; width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; font-size: 44px; background: #2a2f57 center/cover; box-shadow: 0 0 0 2px rgba(255,255,255,.4); } .payland .pl:hover .pickface, .payland .pl:focus-visible .pickface { box-shadow: 0 0 0 3px #ffd978; }
+.picklife { display: block; margin-top: 4px; font-weight: 700; color: #fff; }
+.pickbox .payfoot { flex-wrap: wrap; }
+@media (max-width: 760px) { .pickbox { width: calc(100vw - 12px); max-height: 78dvh; } .pickface { width: 72px; height: 72px; } .pickbox .pickq { font-size: 14px; } }
+@media (max-height: 520px) { .pickface { width: 56px; height: 56px; font-size: 30px; } .pickbox .pickq { font-size: 13px; } }
+/* the empty part of a row never takes a click meant for a card under it */
+.field.mat:not(.opod) .lane:not(.scrolls) { pointer-events: none; } .field.mat:not(.opod) .lane:not(.scrolls) .card { pointer-events: auto; }
+/* the table fades and blurs a little behind a pop-up, darker toward the edges */
+.veil { position: fixed; inset: 0; z-index: 149; background: radial-gradient(ellipse 85% 85% at 50% 55%, rgba(3,4,12,.38), rgba(3,4,12,.82)); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); animation: fadeIn .2s; }
+.veil.thru { pointer-events: none; }
+@media (min-width: 761px) and (min-height: 700px) { .pickbox { bottom: auto; top: 50%; translate: -50% -50%; max-height: 80dvh; } }
+
+/* somebody's table in a big window */
+.mat-main, .pod-lanes { position: relative; }
+.field.me .seetable { bottom: auto; top: 4px; }
+.seetable { position: absolute; z-index: 4; bottom: 4px; right: 4px; width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 1px solid rgba(255,255,255,.35); background: rgba(8,10,24,.82); font-size: 14px; line-height: 1; cursor: pointer; } .seetable:hover, .seetable:focus-visible { border-color: #ffd978; box-shadow: 0 0 0 2px rgba(255,217,120,.5); }
+.modal:has(> .tableview) { overflow: hidden; padding-bottom: 14px; }
+.tableview { display: flex; flex-direction: column; gap: 10px; max-height: calc(86dvh - 40px); } .tableview .tv-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 6px 8px 10px; scrollbar-width: thin; scrollbar-color: rgba(255,217,120,.5) transparent; overscroll-behavior: contain; }
+.overlay .modal > .tableview > .row.mfoot { position: static; margin: 0; padding: 0; background: none; justify-content: flex-end; }
+.tv-tabs, .tv-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; } .tv-tabs { gap: 8px; } .tv-tabs:empty { display: none; }
+.tv-head h2 { margin: 0 0 6px; } .tv-body h3 { margin: 14px 0 8px; font-size: 15px; color: #ffd978; } .tv-body h3:first-child { margin-top: 4px; }
+.tv-row { display: flex; flex-wrap: wrap; gap: 16px 14px; align-items: flex-start; } .tv-with { display: flex; gap: 6px; padding: 6px; border-radius: 12px; background: rgba(255,255,255,.07); }
+.tv-card { --tw: 150px; position: relative; width: var(--tw); padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; } .tv-card .card { --card-w: var(--tw); --card-h: calc(var(--tw) * 1.4); position: relative; margin: 0; transform: none; }
+.tv-card:hover .card, .tv-card:focus-visible .card { box-shadow: 0 0 0 3px #ffd978; }
+.tv-card .pilecount { position: absolute; left: -6px; top: -8px; z-index: 4; font-size: 14px; font-weight: 800; background: #111; color: #fff; border: 1px solid rgba(255,255,255,.5); border-radius: 7px; padding: 1px 7px; }
+.tv-name, .tv-state { display: block; margin-top: 5px; font-size: 13px; line-height: 1.2; text-align: center; overflow-wrap: anywhere; } .tv-state { margin-top: 2px; color: #ffd978; }
+@media (max-width: 760px), (max-height: 520px) { .field.me .seetable { display: none; } }
+@media (max-width: 760px) { .tv-card { --tw: calc((100vw - 104px) / 2); } .tableview .mfoot .btn { flex: 1; } .tv-with { flex-wrap: wrap; padding: 6px 0; gap: 14px; } }
+@media (max-height: 520px) { .tv-card { --tw: 130px; } .tableview { gap: 6px; max-height: calc(100dvh - 36px); } .tv-head h2 { display: none; } .modal:has(> .tableview) { max-height: 100dvh !important; padding-top: 10px; } }

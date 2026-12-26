@@ -20,7 +20,7 @@
       if (BACKUP.test(k)) try { localStorage.setItem('mtgda.bak.' + k, s); } catch (e) { }
     }
   };
-  const settings = Object.assign({ speed: 1, coach: true, advice: false, images: true, fullControl: false, manualMana: true }, store.get('settings', {}));
+  const settings = Object.assign({ speed: 1, coach: true, advice: false, images: true, fullControl: false, manualMana: true, picker: true }, store.get('settings', {}));
   function saveSettings() { store.set('settings', settings); document.documentElement.style.setProperty('--speed', settings.speed); document.body.classList.toggle('tv2', settings.table !== 'classic'); }
   saveSettings();
 
@@ -247,12 +247,13 @@
         <label class="switch"><input type="checkbox" id="im"> Show real card images (needs internet)</label>
         <label class="switch"><input type="checkbox" id="fc"> Full control: always stop to let me respond, even with nothing to cast</label>
         <label class="switch"><input type="checkbox" id="mm"> Tap my own lands to pay for spells (practice like paper Magic). Turn off to let the game tap for you.</label>
+        <label class="switch"><input type="checkbox" id="pk"> Pop-up list for picking targets, attackers and blockers. Press See the table to click the cards there instead.</label>
         <div class="muted" style="font-size:13px">Saved decks, ladder progress and settings are stored in this browser.</div>
         <div class="row"><button class="btn small red" id="reset">Reset ladder & lesson progress</button></div>
       </div><div class="row" style="justify-content:flex-end;margin-top:18px"><button class="btn gold" id="ok">Done</button></div>`;
     const md = modal(box, { width: '560px' });
     const mv = $('#mv', box); if (mv) mv.oninput = () => RogueMusic.change({ vol: mv.value / 100, on: +mv.value > 0 });
-    $('#sp', box).value = String(settings.speed); $('#co', box).checked = settings.coach; $('#adv', box).checked = settings.advice; $('#im', box).checked = settings.images; $('#fc', box).checked = settings.fullControl; $('#mm', box).checked = settings.manualMana !== false; $('#tb', box).checked = settings.table !== 'classic';
+    $('#sp', box).value = String(settings.speed); $('#co', box).checked = settings.coach; $('#adv', box).checked = settings.advice; $('#im', box).checked = settings.images; $('#fc', box).checked = settings.fullControl; $('#mm', box).checked = settings.manualMana !== false; $('#pk', box).checked = settings.picker !== false; $('#tb', box).checked = settings.table !== 'classic';
     const owl = $('#owl', box); if (owl) owl.value = Rogue.helper();
     const helpers = () => {
       if (owl && owl.value !== Rogue.helper()) Rogue.setHelper(owl.value);
@@ -262,9 +263,10 @@
     [owl, $('#co', box), $('#adv', box)].forEach(n => { if (n) n.onchange = helpers; });
     $('#nohelp', box).onclick = () => { if (owl) owl.value = 'off'; $('#co', box).checked = $('#adv', box).checked = false; helpers(); toast('All helpers are off.'); };
     $('#ok', box).onclick = () => {
-      settings.speed = +$('#sp', box).value; settings.coach = $('#co', box).checked; settings.advice = $('#adv', box).checked; settings.images = $('#im', box).checked; settings.fullControl = $('#fc', box).checked; settings.manualMana = $('#mm', box).checked; settings.table = $('#tb', box).checked ? 'v2' : 'classic';
+      settings.speed = +$('#sp', box).value; settings.coach = $('#co', box).checked; settings.advice = $('#adv', box).checked; settings.images = $('#im', box).checked; settings.fullControl = $('#fc', box).checked; settings.manualMana = $('#mm', box).checked; settings.picker = $('#pk', box).checked; settings.table = $('#tb', box).checked ? 'v2' : 'classic';
       if (UI.battle && UI.battle.g) UI.battle.g.players[0].manualMana = settings.manualMana && !UI.battle.cfg.puzzle;
       saveSettings(); md.close();
+      if (UI.battle && UI.battle.active && UI.battle.mode) UI.battle.render();
     };
     $('#reset', box).onclick = async () => { store.set('ladder', {}); store.set('lessons', {}); toast('Progress reset.'); };
   }

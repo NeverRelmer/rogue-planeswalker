@@ -30,7 +30,7 @@
         <div class="hand opp" id="ohand"></div>
         <div class="field opp mat" id="ofield">
           <div class="mat-zones" id="ozones"></div>
-          <div class="mat-main">
+          <div class="mat-main"><button class="seetable" title="See this table bigger" aria-label="See this table bigger">🔍</button>
             <div class="lane creatures" id="ocre" data-label="⚔ Creatures"></div>
             <div class="mat-row"><div class="lane lands" id="olan" data-label="⛰ Lands"></div><div class="lane others" id="ooth" data-label="✦ Artifacts · Enchantments"></div></div>
           </div>
@@ -46,7 +46,7 @@
           <div class="actions" id="actions"></div>
         </div>
         <div class="field me mat" id="mfield">
-          <div class="mat-main">
+          <div class="mat-main"><button class="seetable" title="See this table bigger" aria-label="See this table bigger">🔍</button>
             <div class="lane creatures" id="mcre" data-label="⚔ Creatures"></div>
             <div class="mat-row"><div class="lane lands" id="mlan" data-label="⛰ Lands"></div><div class="lane others" id="moth" data-label="✦ Artifacts · Enchantments"></div></div>
           </div>
@@ -205,7 +205,7 @@
       log.appendChild(d); log.scrollTop = log.scrollHeight;
     }
     aiDelay() { return this.active ? sleep(280) : new Promise(() => { }); }
-    abort() { this.active = false; this.closeMenus(); this.drawBlockLines(); this.renderPay(); }
+    abort() { this.active = false; this.closeMenus(); this.drawBlockLines(); this.renderPay(); this.renderPick(); this.renderVeil(); if (this.tableMd) this.tableMd.close(); }
 
     async start() {
       const cfg = this.cfg;
@@ -528,8 +528,9 @@
       const g = this.g;
       n.querySelectorAll('.pt,.badges,.sick,.counter,.dmg,.loy,.blocktag,.extag').forEach(x => x.remove());
       const cl = n.classList;
-      ['tapped', 'attacking', 'blocking', 'playable', 'activatable', 'targetable', 'attack-sel', 'block-src', 'from-exile'].forEach(k => cl.remove(k));
-      n.style.rotate = '';
+      ['tapped', 'attacking', 'blocking', 'playable', 'activatable', 'targetable', 'attack-sel', 'block-src', 'from-exile', 'attachment'].forEach(k => cl.remove(k));
+      // the same node moves from hand to table: drop the spacing it had there, or lands stop stacking and cover the creatures
+      n.style.rotate = n.style.margin = n.style.left = n.style.top = '';
       if (zone === 'battlefield') {
         if (c.tapped) cl.add('tapped');
         if (g.isCreature(c)) {
@@ -610,7 +611,7 @@
             <div class="pod-life" title="Life"></div>
           </div>
           <div class="pod-body">
-            <div class="pod-lanes">
+            <div class="pod-lanes"><button class="seetable" title="See this table bigger" aria-label="See this table bigger">🔍</button>
               <div class="mat-row"><div class="lane lands" data-label="⛰ Lands"></div><div class="lane others" data-label="✦ Artifacts · Ench."></div></div>
               <div class="lane creatures" data-label="⚔ Creatures"></div>
             </div>
@@ -742,7 +743,7 @@
       // phases
       const curPhase = COMBAT_STEPS.includes(g.step) ? 'combat' : g.step === 'cleanup' ? 'end' : g.step;
       this.root.querySelectorAll('.phase').forEach(p => { p.classList.toggle('on', p.dataset.ph === curPhase); p.classList.toggle('opp', g.active !== 0); });
-      this.renderActions(); this.renderPay();
+      this.renderActions(); this.renderPay(); this.renderPick(); this.renderVeil(); if (this.drawTable) this.drawTable();
       // never cover creatures you need to click while choosing attackers, blockers or targets
       if (['block', 'attack', 'target'].includes(this.mode) && !this._coachWait) { const mc = $('#mcoach', this.root); if (mc && !mc.classList.contains('full')) mc.classList.add('hidden'); }
 
@@ -906,17 +907,27 @@
       lane.style.removeProperty('--fit'); lane.classList.remove('scrolls');
       const min = this.phone() ? (lane.classList.contains('creatures') ? 62 : 44) : 48;
       const items = [...lane.children]; if (!items.length || !lane.clientWidth) return;
-      const sw = lane.scrollWidth, cw = lane.clientWidth;
-      if (sw <= cw + 1) return;
+      // measured from where cards rest: a card still sliding in must not make the row look too full
+      const cs = getComputedStyle(lane), cw = lane.clientWidth, pad = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+      const width = () => {
+        let a = Infinity, b = -Infinity;
+        items.forEach(n => {
+          const m = getComputedStyle(n), l = n.offsetLeft; let w = n.offsetWidth;
+          n.querySelectorAll(':scope > .attachment').forEach(x => { w = Math.max(w, x.offsetLeft + x.offsetWidth); });
+          a = Math.min(a, l - (parseFloat(m.marginLeft) || 0)); b = Math.max(b, l + w + (parseFloat(m.marginRight) || 0));
+        });
+        return Math.ceil(b - a + pad);
+      };
+      if (width() <= cw + 1) return;
       const first = lane.querySelector('.card:not(.attachment)');
       let h = (first && first.offsetHeight) || 100;
       // gaps and badges don't shrink with the cards, so measure again until the row really fits
       for (let i = 0; i < 6; i++) {
-        const sw2 = lane.scrollWidth; if (sw2 <= cw + 1 || h <= min) break;
+        const sw2 = width(); if (sw2 <= cw + 1 || h <= min) break;
         h = Math.max(min, Math.floor(h * cw / sw2) - 3);
         lane.style.setProperty('--fit', h + 'px');
       }
-      lane.classList.toggle('scrolls', lane.scrollWidth > cw + 1);
+      lane.classList.toggle('scrolls', width() > cw + 1);
     }
     computeHighlights() {
       const g = this.g; const me = g.players[0];
@@ -1000,6 +1011,10 @@
     onClick(e) {
       if (!this.g) return;
       if (this.lpFired) { this.lpFired = false; return; }
+      const owner = () => { const x = e.target.closest('.opod'); return x ? this.g.players[+x.dataset.pid] : e.target.closest('#ofield') ? this.vo() : e.target.closest('#mfield') ? this.g.players[0] : null; };
+      if (e.target.closest('.seetable')) return this.openTable(owner());
+      // clicks on a table open it bigger, unless you're busy choosing something on it
+      const browse = !this.mode || this.mode === 'main' || this.mode === 'respond';
       const pile = e.target.closest('.pile');
       if (pile && (pile.classList.contains('gy') || pile.classList.contains('ex'))) {
         const pid = pile.closest('#mzones') ? 0 : 1; this.viewZone(this.g.players[pid], pile.classList.contains('gy') ? 'graveyard' : 'exile'); return;
@@ -1010,14 +1025,19 @@
       if (av && this.mode === 'target') { const p = this.g.players[+av.dataset.player]; if (this.targetLegal.includes(p)) { this.finishTarget(p); return; } if (!this.phone()) return; }
       const n = e.target.closest('[data-cid]');
       if (!n) { // multiplayer: click an opponent's area on your turn to make them your attack target
-        const pod = e.target.closest('.opod');
+        const pod = e.target.closest('.opod'), own = browse && owner();
+        // the names at the top of a phone are tabs: the first tap switches to that table, a tap on the open one makes it bigger
+        const look = own && !own.lost && !(pod && this.phone() && e.target.closest('.pod-head') && !pod.classList.contains('shown'));
         // phone: tapping an opponent's tab opens their board. On your own turn it also makes them your attack target (below)
-        if (pod && this.phone() && (this.g.active !== 0 || this.mode === 'target' || this.mode === 'pay')) { const p = this.g.players[+pod.dataset.pid]; if (!p.lost) this.peekOpp(p); return; }
+        if (pod && this.phone() && (this.g.active !== 0 || this.mode === 'target' || this.mode === 'pay')) { const p = this.g.players[+pod.dataset.pid]; if (!p.lost) this.peekOpp(p); if (look) this.openTable(own); return; }
         if (pod) this.peekPid = null;
         if (pod && this.g.active === 0 && this.mode !== 'target' && this.mode !== 'pay') { const p = this.g.players[+pod.dataset.pid]; if (!p.lost && p !== this.vo()) { this.setView(p); this.phone() ? null : toast(this.mode === 'attack' ? `🎯 Creatures you click now attack <b>${esc(p.name)}</b>. Ones already chosen keep their target, so you can split your attack.` : `🎯 Your attack target is now <b>${esc(p.name)}</b>.`, 2400); } }
+        if (look) this.openTable(own);
         return;
       }
       const c = this.g.findCard(+n.dataset.cid); if (!c) return;
+      // with several opponents their cards are small, so a click on one opens the whole table
+      if (this.multi && browse && c.zone === 'battlefield' && c.controller.id !== 0 && n.closest('.opod') && !(this.acts || []).some(a => a.card === c)) return this.openTable(c.controller);
       if (UI.TOUCH && !this.mode && !n.classList.contains('back')) return this.infoSheet(c);
       if (this.mode === 'target') {
         const t = n.dataset.sid ? this.g.stack.find(x => x.id === +n.dataset.sid) : c;
@@ -1029,25 +1049,8 @@
         if (c.zone === 'battlefield' && c.controller === this.g.players[0]) this.tapSource(c, e);
         return;
       }
-      if (this.mode === 'attack') {
-        if (!this.attackCands.includes(c)) return;
-        if (this.sel.has(c) && this.multi && this.attackTo.get(c) !== this.vo()) this.attackTo.set(c, this.vo()); // send it at the new target instead
-        else if (this.sel.has(c)) { this.sel.delete(c); this.attackTo.delete(c); }
-        else { this.sel.add(c); if (this.multi) this.attackTo.set(c, this.vo()); }
-        this.render(); return;
-      }
-      if (this.mode === 'block') {
-        if (this.blockPossible.includes(c)) {
-          if (this.blockMap.has(c)) { this.blockMap.delete(c); this.blockSel = null; }
-          else this.blockSel = this.blockSel === c ? null : c;
-          this.render(); return;
-        }
-        if (this.blockAttackers.includes(c) && this.blockSel) {
-          if (this.g.canBlock(this.blockSel, c)) { this.blockMap.set(this.blockSel, c); this.blockSel = null; this.render(); }
-          else toast(`${esc(this.blockSel.name)} can't block ${esc(c.name)}${this.g.has(c, 'flying') ? ' — it has <b>Flying</b> (only flyers/reach can block it).' : '.'}`);
-        }
-        return;
-      }
+      if (this.mode === 'attack') return this.clickAttack(c);
+      if (this.mode === 'block') return this.clickBlock(c);
       if (this.mode === 'main' || this.mode === 'respond') {
         const acts = (this.acts || []).filter(a => a.card === c);
         const me = this.g.players[0];
@@ -1068,6 +1071,86 @@
         if (acts.length === 1 && (acts[0].type === 'land' || acts[0].type === 'cast')) return this.finish(acts[0]);
         this.cardScreen(c, { text: 'What do you want to do with it?', cancel: 'Cancel', options: acts.map(a => ({ html: manaHTML(esc(a.type === 'land' && !a.perm ? 'Play land' : a.type === 'cast' && !a.alt && !a.flashback ? `Cast ${c.name}` : a.label)), value: a })) }).then(a => { if (a && (this.acts || []).includes(a)) this.finish(a); });
       }
+    }
+    // choosing attackers and blockers: the same whether you click the table or the pop-up
+    clickAttack(c) {
+      if (!this.attackCands.includes(c)) return;
+      if (this.sel.has(c) && this.multi && this.attackTo.get(c) !== this.vo()) this.attackTo.set(c, this.vo()); // send it at the new target instead
+      else if (this.sel.has(c)) { this.sel.delete(c); this.attackTo.delete(c); }
+      else { this.sel.add(c); if (this.multi) this.attackTo.set(c, this.vo()); }
+      this.render();
+    }
+    clickBlock(c) {
+      if (this.blockPossible.includes(c)) {
+        if (this.blockMap.has(c)) { this.blockMap.delete(c); this.blockSel = null; }
+        else this.blockSel = this.blockSel === c ? null : c;
+        return this.render();
+      }
+      if (!this.blockAttackers.includes(c)) return;
+      if (!this.blockSel) return toast('Pick one of your creatures first, then the attacker it should block.');
+      if (this.g.canBlock(this.blockSel, c)) { this.blockMap.set(this.blockSel, c); this.blockSel = null; this.render(); }
+      else toast(`${esc(this.blockSel.name)} can't block ${esc(c.name)}${this.g.has(c, 'flying') ? ' — it has <b>Flying</b> (only flyers/reach can block it).' : '.'}`);
+    }
+    // the table fades behind a pop-up. While picking, a click on the faded part puts the pop-up away
+    renderVeil() {
+      const on = this.payBox || this.pickBox;
+      if (!on) { if (this.veil) { this.veil.remove(); this.veil = null; } return; }
+      if (!this.veil) { this.veil = el('div', 'veil'); document.body.appendChild(this.veil); this.veil.onclick = () => { if (this.pickBox) { this.pickHide = true; this.render(); } }; }
+      this.veil.classList.toggle('thru', !this.pickBox); // paying: you can still tap lands on the table
+    }
+    // ---------- picking cards: targets, attackers and blockers in one pop-up ----------
+    renderPick() {
+      const mode = this.mode, on = this.active && settings.picker !== false && ['target', 'attack', 'block'].includes(mode);
+      const drop = () => { if (this.pickBox) { this.pickBox.remove(); this.pickBox = null; this.unpeek(); } };
+      if (!on) return drop();
+      const g = this.g, me = g.players[0], ac = $('#actions', this.root), pr = $('#prompt', this.root);
+      if (this.pickHide) { // put away to see the table: one button brings it back
+        drop(); const b = el('button', 'btn small', '🃏 Show list'); b.onclick = () => { this.pickHide = false; this.render(); }; ac.appendChild(b); return;
+      }
+      if (!this.pickBox) { this.pickBox = el('div', 'paybox pickbox panel'); this.pickBox.setAttribute('role', 'dialog'); document.body.appendChild(this.pickBox); }
+      const box = this.pickBox, was = $('.paylist', box), y = was ? was.scrollTop : 0, foc = box.contains(document.activeElement) && document.activeElement.dataset.k;
+      box.setAttribute('aria-label', mode === 'target' ? 'Choose a target' : mode === 'attack' ? 'Choose attackers' : 'Choose blockers');
+      box.innerHTML = '<div class="payhead"><div class="pickq"></div><button class="btn small" data-hide>👁 See the table</button></div><div class="paylist"></div><div class="payfoot"></div>';
+      const pl = $('.paylist', box);
+      // the question and the buttons are the ones from the middle bar
+      $('.pickq', box).append(...pr.childNodes); $('.payfoot', box).append(...ac.childNodes);
+      $('[data-hide]', box).onclick = () => { this.pickHide = true; this.render(); };
+      const tile = (c, { on, dim, label, tick, fn }) => {
+        const t = el('div', 'payland' + (on ? ' on' : '') + (dim ? ' dim' : '')), b = el('button', 'pl');
+        b.dataset.k = (c.isPlayer ? 'p' : 'c') + c.id; b.setAttribute('aria-pressed', !!on);
+        if (c.isPlayer) { const a = el('div', 'pickface' + (c.art ? ' art' : ''), c.art ? '' : c.avatar); if (c.art) a.style.backgroundImage = `url("${c.art}")`; b.append(a, el('span', 'picklife', '❤ ' + c.life)); }
+        else {
+          const k = c.isStackItem ? c.card || c.src : c, n = cardEl(k); this.decorate(n, k, k.zone); delete n.dataset.to;
+          n.classList.remove('tapped', 'targetable', 'playable', 'activatable', 'attack-sel', 'attacking', 'blocking', 'block-src'); n.querySelectorAll('.blocktag').forEach(x => x.remove());
+          delete n.dataset.cid; b.appendChild(n); b.onmouseenter = () => { this.preview(k); this.peek(b); }; b.onmouseleave = () => this.unpeek();
+        }
+        if (tick) b.appendChild(el('span', 'tick', tick));
+        const name = c.isPlayer ? (c === me ? 'You' : c.name) : c.isStackItem ? (c.card || c.src).name : c.name;
+        b.setAttribute('aria-label', name + (label ? ', ' + label : '')); b.onclick = fn;
+        t.append(b, el('span', 'pn', esc(name)), ...(label ? [el('span', 'pt2', esc(label))] : [])); return t;
+      };
+      const group = (title, tiles) => { if (!tiles.length) return; const w = el('div', 'pickgrp', '<b>' + esc(title) + '</b>'), row = el('div', 'pickrow'); row.append(...tiles); w.appendChild(row); pl.appendChild(w); };
+      const state = c => c.tapped ? 'tapped' : '';
+      if (mode === 'target') {
+        const L = this.targetLegal, pick = t => tile(t, { label: t.isPlayer || t.isStackItem ? '' : state(t), fn: () => this.finishTarget(t) });
+        group('On the stack', L.filter(t => t.isStackItem).map(pick));
+        const sides = g.players.map(p => [p === me ? 'Yours' : p.name, L.filter(t => t === p || (!t.isPlayer && !t.isStackItem && (t.controller || t.owner) === p))]);
+        if (this.targetFoe) sides.push(sides.shift()); // removal: their side first
+        sides.forEach(([n, l]) => group(n, l.map(pick)));
+      } else if (mode === 'attack') {
+        if (this.multi) {
+          const row = el('div', 'pickto', '<span>Attack:</span>');
+          g.players.slice(1).filter(p => !p.lost).forEach(p => { const b = el('button', 'btn small' + (p === this.vo() ? ' gold' : ''), `${esc(p.name)} ❤ ${p.life}`); b.dataset.k = 'to' + p.id; b.setAttribute('aria-pressed', p === this.vo()); b.onclick = () => this.setView(p); row.appendChild(b); });
+          pl.appendChild(row);
+        }
+        this.attackCands.forEach(c => { const sel = this.sel.has(c); pl.appendChild(tile(c, { on: sel, tick: sel && '⚔', label: sel && this.multi ? '→ ' + (this.attackTo.get(c) || this.vo()).name : '', fn: () => this.clickAttack(c) })); });
+      } else {
+        const by = a => [...this.blockMap].filter(([, x]) => x === a).map(([b]) => b.name);
+        group('Attacking you', this.blockAttackers.map(a => tile(a, { dim: this.blockSel && !g.canBlock(this.blockSel, a), label: by(a).length ? '🛡 ' + by(a).join(', ') : 'not blocked', fn: () => this.clickBlock(a) })));
+        group('Your creatures', this.blockPossible.map(c => tile(c, { on: this.blockMap.has(c) || this.blockSel === c, tick: this.blockMap.has(c) ? '🛡' : this.blockSel === c ? '?' : '', label: this.blockMap.has(c) ? 'blocks ' + this.blockMap.get(c).name : this.blockSel === c ? 'now pick an attacker' : '', fn: () => this.clickBlock(c) })));
+      }
+      pl.scrollTop = y;
+      if (foc) { const n = box.querySelector(`[data-k="${foc}"]`); if (n) n.focus({ preventScroll: true }); }
     }
     // ---------- manual mana ----------
     costStr(cost) {
@@ -1221,6 +1304,50 @@
       setTimeout(() => document.addEventListener('mousedown', this._close = ev => { if (!m.contains(ev.target)) this.closeMenus(); }), 0);
     }
     closeMenus() { if (this.menu) { this.menu.remove(); this.menu = null; } if (this._close) document.removeEventListener('mousedown', this._close); }
+    // somebody's whole table in a big window: every card large enough to read. It keeps up while the duel goes on.
+    openTable(p) {
+      if (!p) return; if (this.tableMd) this.tableMd.close();
+      this.closeMenus(); this.unpeek();
+      const box = el('div', 'tableview');
+      box.innerHTML = '<div class="tv-tabs"></div><div class="tv-head"></div><div class="tv-body"></div><div class="row mfoot"><button class="btn gold" data-x>Close</button></div>';
+      const g = this.g; let sig = '';
+      const draw = () => {
+        const attach = p.battlefield.concat(...g.players.filter(x => x !== p).map(x => x.battlefield)).filter(c => c.attachedTo && c.attachedTo.zone === 'battlefield');
+        const mine = p.battlefield.filter(c => !(c.attachedTo && c.attachedTo.zone === 'battlefield'));
+        const key = c => [c.name, c.tapped, c.attacking ? 1 : 0, c.blocking ? c.blocking.id : 0, c.damage || 0, JSON.stringify(c.counters || {}), g.isCreature(c) ? g.power(c) + '/' + g.toughness(c) : '', g.isCreature(c) ? g.keywords(c).join() : '', attach.filter(a => a.attachedTo === c).map(a => a.id).join()].join('|');
+        const now = [p.id, p.life, p.lost, p.hand.length, p.library.length, p.graveyard.length, p.exile.length, p.command.map(c => c.id), mine.map(c => c.id + key(c)), g.players.map(x => x.lost)].join('~');
+        if (now === sig) return; sig = now;
+        const tabs = g.players.filter(x => !x.lost || x === p);
+        $('.tv-tabs', box).replaceChildren(...(tabs.length > 1 ? tabs.map(x => { const b = el('button', 'btn small' + (x === p ? ' gold' : ''), x.id === 0 ? 'You' : esc(x.name)); b.setAttribute('aria-pressed', x === p); b.onclick = () => { p = x; draw(); $('.tv-body', box).scrollTop = 0; }; return b; }) : []));
+        const head = $('.tv-head', box);
+        head.innerHTML = `<h2>${p.id === 0 ? 'Your table' : esc(p.name) + "'s table"}</h2><div class="tv-stats"><span>❤ <b>${p.life}</b></span><span>✋ ${p.hand.length} in hand</span><span>📚 ${p.library.length} in library</span><button class="btn small" data-z="graveyard">⚰ Graveyard (${p.graveyard.length})</button><button class="btn small" data-z="exile">🌀 Exile (${p.exile.length})</button></div>`;
+        head.querySelectorAll('[data-z]').forEach(b => { b.onclick = () => this.viewZone(p, b.dataset.z); });
+        const body = $('.tv-body', box), y = body.scrollTop; body.replaceChildren();
+        const tile = (c, n) => {
+          const b = el('button', 'tv-card'), card = cardEl(c); this.decorate(card, c, c.zone);
+          card.classList.remove('tapped', 'playable', 'activatable', 'targetable', 'attack-sel', 'attacking', 'blocking', 'block-src'); card.querySelectorAll('.blocktag').forEach(x => x.remove()); delete card.dataset.cid; delete card.dataset.to;
+          b.appendChild(card); if (n > 1) b.appendChild(el('span', 'pilecount', '×' + n));
+          const at = attach.filter(a => a.attachedTo === c), st = [c.tapped && c.zone === 'battlefield' && 'Tapped', c.attacking && 'Attacking', c.blocking && 'Blocking ' + c.blocking.name].filter(Boolean).join(' · ');
+          b.appendChild(el('span', 'tv-name', esc(c.faceDown ? 'Face down' : c.name))); if (st) b.appendChild(el('span', 'tv-state', esc(st)));
+          b.onclick = () => this.infoSheet(c);
+          if (!at.length) return b;
+          const w = el('div', 'tv-with'); w.appendChild(b); at.forEach(a => { const k = tile(a, 1); k.appendChild(el('span', 'tv-state', 'on ' + esc(c.name))); w.appendChild(k); }); return w;
+        };
+        const part = (title, list) => {
+          if (!list.length) return;
+          const m = new Map(); list.forEach(c => { const k = key(c); m.has(k) ? m.get(k).n++ : m.set(k, { c, n: 1 }); });
+          const row = el('div', 'tv-row'); row.append(...[...m.values()].map(x => tile(x.c, x.n))); body.append(el('h3', '', `${title} (${list.length})`), row);
+        };
+        const cre = mine.filter(c => g.isCreature(c)), pw = mine.filter(c => !cre.includes(c) && c.def.types.includes('planeswalker')), land = mine.filter(c => !cre.includes(c) && c.def.isLand);
+        part('👑 Command zone', p.command); part('⚔ Creatures', cre); part('✨ Planeswalkers', pw);
+        part('✦ Artifacts and enchantments', mine.filter(c => !cre.includes(c) && !pw.includes(c) && !land.includes(c))); part('⛰ Lands', land);
+        if (!body.children.length) body.appendChild(el('div', 'empty', 'No cards on this table yet.'));
+        body.scrollTop = y;
+      };
+      const md = modal(box, { width: 'min(1100px,96vw)', onClose: () => { if (this.tableMd === md) { this.tableMd = null; this.drawTable = null; } } });
+      this.tableMd = md; this.drawTable = draw; draw();
+      $('[data-x]', box).onclick = md.close;
+    }
     viewZone(p, zone) {
       const box = el('div');
       const acts = (this.acts || []).filter(a => p[zone].includes(a.card));
@@ -1398,8 +1525,10 @@
         return ch && ch[0] || null;
       }
       if (legal.length === 1 && item && item.kind === 'trigger' && !legal[0].isPlayer && legal[0].controller === p && src === legal[0]) return legal[0];
-      b.prevMode = b.mode; b.mode = 'target'; b.targetLegal = legal; b.targetCancel = true;
-      const what = spec.kind === 'any' ? 'any target (creature, planeswalker or player)' : spec.kind === 'player' ? 'a player' : spec.kind === 'spell' ? 'a spell on the stack' : (spec.raw || 'a target');
+      b.prevMode = b.mode; b.mode = 'target'; b.targetLegal = legal; b.targetCancel = true; b.pickHide = false;
+      const ef = item && item.effects || [], foe = g.players[1].ctl, aura = src && src.def && src.def.isAura && (src.def.abilities || []).some(a => a.static === 'attached' && (a.p < 0 || a.t < 0 || (a.kw || []).some(k => /^cant|^nountap/.test(k))));
+      b.targetFoe = !!(aura || (foe.harmful && foe.harmful(ef)));
+      const what = spec.kind === 'any' ? 'any target (creature, planeswalker or player)' : spec.kind === 'player' ? 'a player' : spec.kind === 'spell' ? 'a spell on the stack' : (spec.raw || ((spec.types || []).length ? (/^[aeiou]/.test(spec.types[0]) ? 'an ' : 'a ') + spec.types.join(' or ') + (spec.you ? ' you control' : '') : 'a target'));
       b.targetPrompt = `Choose ${what} for ${src.name}.`;
       if (!b.adviceOn) b.coach(`<b>Targeting</b>: gold-pulsing things are legal targets. Click your opponent’s portrait to hit them directly (like a direct-damage card).`, 'target');
       b.render();
@@ -1489,7 +1618,7 @@
     async declareAttackers(g, p, cands) {
       const b = this.b;
       if (b.skipToEnd) return [];
-      b.mode = 'attack'; b.attackCands = cands; b.sel.clear();
+      b.mode = 'attack'; b.attackCands = cands; b.sel.clear(); b.pickHide = false;
       if (b.cfg.puzzle && b.cfg.puzzle.hints[1]) b.coach('💡 ' + esc(b.cfg.puzzle.hints[1]), null, true);
       else if (!b.adviceOn) b.coach('<b>Battle Phase</b>: click creatures to attack. In MTG you always attack the <b>player</b>; your opponent then decides which creatures block. Attacking taps your creature, so it can’t block next turn (unless it has Vigilance).', 'attack');
       b.render();
@@ -1499,7 +1628,7 @@
     }
     async declareBlockers(g, p, attackers, possible) {
       const b = this.b;
-      b.mode = 'block'; b.blockAttackers = attackers; b.blockPossible = possible; b.blockMap.clear(); b.blockSel = null;
+      b.mode = 'block'; b.blockAttackers = attackers; b.blockPossible = possible; b.blockMap.clear(); b.blockSel = null; b.pickHide = false;
       if (!b.adviceOn) b.coach('<b>You’re being attacked!</b> Unlike YGO, <b>you</b> choose which of your untapped creatures block. Click your creature, then the attacker. Unblocked attackers hit your life total (a Direct Attack). Damage on creatures heals at end of turn.', 'block');
       b.render();
       const pr = new Promise(res => b.resolveBlock = res);

@@ -452,7 +452,13 @@
   // "What's new": players who already played see it once after an update; anyone can open it again from the menu
   // every update, newest first. Bump the top id and players who already played see the pop-up once.
   // An item marked 'net' only shows where the game can go online (not in the Claude phone copy).
-  const NEWS_LOG = [{ id: '1.0.3', date: 'December 2026', items: [
+  const NEWS_LOG = [{ id: '1.0.4', date: 'December 2026', items: [
+    ['🎯', 'Pick cards from a pop-up', 'Choosing a target, attacking and blocking now open a list of the cards you can pick. Press See the table to click them on the table instead, or turn the list off in Settings.'],
+    ['🔍', 'See anyone\'s table up close', 'Click or tap a table to open it big, with every card easy to read. It is made for Commander games on a phone, and it works on your own table too.'],
+    ['🖱️', 'Creatures you could not click', 'With a few lands out, some creatures would not let you click them. That is fixed, and your lands stay in a neat stack.'],
+    ['🃏', 'Cards keep their size', 'Cards no longer shrink for a moment when you play something.'],
+    ['✨', 'Easier to focus', 'The table fades and blurs a little behind these pop-ups.']
+  ] }, { id: '1.0.3', date: 'December 2026', items: [
     ['☁', 'Sync your runs', 'Sign in with a name and a password (no email needed) and your runs follow you to any phone or computer that uses the play link. Open Sync on the main menu.', 'net'],
     ['👤', 'Your save is safe as a Guest', 'Everything you had is still here. Until you sign in you play as a Guest on this device, and when you do sign in your Guest save goes with you.', 'net'],
     ['🔑', 'Move a save with a code', 'No account? Get a short code on one device and type it on the other.', 'net'],
